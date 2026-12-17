@@ -334,6 +334,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-t .cl .nt{display:block;color:var(--muted);font-size:.78rem;font-family:inherit}
 .ad-t tbody tr:hover td{background:var(--surface-2)}
 .ad-t td.na{color:var(--line)}
+.ad-on{width:26px;height:26px;border-radius:6px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);font:600 .95rem/1 var(--f-num);padding:0;cursor:pointer;opacity:.55}
+.ad-on:hover,.ad-on:focus-visible{opacity:1;border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ad-on.wide{width:auto;height:auto;padding:5px 8px;font-size:.8rem;opacity:.8}
+.ad-offs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.ad-card .ad-off{align-items:flex-start}
+.ad-menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.ad-menu .off{color:var(--danger);font-weight:500;font-size:.88rem}
 .ad-q{display:inline-flex;gap:3px}
 .ad-c{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--muted);background:var(--surface);color:var(--muted);font:600 .72rem/1 var(--f-num);display:inline-grid;place-items:center;cursor:pointer;padding:0}
 .ad-c[data-st="corso"]{border-color:var(--due);color:var(--due);background:linear-gradient(135deg,var(--due-soft) 50%,var(--surface) 50%)}
@@ -484,7 +491,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <button class="btn primary needs-write" type="button" id="ad-add">+ Aggiungi cliente</button>
       </div>
       <div class="ad-sum" id="ad-sum"></div>
-      <div class="ad-legend" aria-hidden="true"><span><i class="ad-c" data-st=""></i>Da fare</span><span><i class="ad-c" data-st="corso"></i>In corso</span><span><i class="ad-c" data-st="fatto"></i>Fatto</span><span><i class="ad-c" data-st="nd"></i>Non dovuto</span><span class="hint">Clicca una casella per cambiarne lo stato.</span></div>
+      <div class="ad-legend" aria-hidden="true"><span><i class="ad-c" data-st=""></i>Da fare</span><span><i class="ad-c" data-st="corso"></i>In corso</span><span><i class="ad-c" data-st="fatto"></i>Fatto</span><span><i class="ad-c" data-st="nd"></i>Non dovuto</span><span><i class="ad-on" style="width:16px;height:16px;font-size:.7rem;display:inline-grid;place-items:center;opacity:.8">+</i>Non attivo: clicca per attivarlo</span><span class="hint">Clicca una casella per cambiarne lo stato.</span></div>
       <div id="ad-body"></div>
     </section>
 
@@ -535,7 +542,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <form class="card form" id="adm-form" autocomplete="off" novalidate>
     <h2 id="adm-title"></h2>
     <div class="field" id="adm-cli-box"><label for="adm-cli">Cliente</label><input id="adm-cli" list="adm-cli-list" placeholder="Scrivi nome o codice e scegli dall'elenco"><datalist id="adm-cli-list"></datalist></div>
-    <div class="field"><span>Adempimenti attivi per questo cliente</span><div class="ad-checks" id="adm-checks"></div></div>
+    <p class="hint" id="adm-hint">Il cliente comparirà in tabella con tutte le colonne: attiva gli adempimenti che lo riguardano cliccando le caselle <b>+</b>.</p>
     <div class="field"><label for="adm-note">Note (facoltative)</label><input id="adm-note" type="text" maxlength="300"></div>
     <p class="err" id="adm-err" role="alert" hidden></p>
     <div class="actions">
@@ -1434,9 +1441,9 @@ function adCount(rows, a) {
 }
 function adRowTodo(m, cols) { return cols.some(a => (m.attivi || []).includes(a.id) && adKeys(a).some(k => { const st = (m.stati || {})[k] || ''; return st === '' || st === 'corso'; })); }
 function adCell(m, a) {
-  if (!(m.attivi || []).includes(a.id)) return '<td class="na" title="Non attivo per questo cliente">—</td>';
+  if (!(m.attivi || []).includes(a.id)) return '<td class="na"><button type="button" class="ad-on needs-write" data-m="' + esc(m.id) + '" data-a="' + esc(a.id) + '" title="Attiva ' + esc(a.nome) + ' per questo cliente" aria-label="Attiva ' + esc(a.nome) + '">+</button></td>';
   const one = (k, txt, lbl) => { const st = (m.stati || {})[k] || '', d = AD_ST.find(x => x[0] === st);
-    return '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1]) + '" aria-label="' + esc(lbl + ': ' + d[1]) + '">' + (txt || (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '')) + '</button>'; };
+    return '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-a="' + esc(a.id) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1]) + '" aria-label="' + esc(lbl + ': ' + d[1]) + '">' + (txt || (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '')) + '</button>'; };
   if (a.tipo !== 'trimestrale') return '<td>' + one(a.id, '', adLbl(a)) + '</td>';
   return '<td><span class="ad-q">' + [1, 2, 3, 4].map(q => one(a.id + '_T' + q, String(q), adLbl(a) + ' ' + q + '° trimestre')).join('') + '</span></td>';
 }
@@ -1472,7 +1479,8 @@ function renderAdem() {
   const mob = innerWidth < 720;
   if (mob) {
     body.innerHTML = '<div class="ad-cards">' + list.map(({m, c}) => '<div class="ad-card"><div class="hd"><div><b>' + esc(c.nome) + '</b><small>' + esc(c.codice || '') + '</small>' + (m.note ? '<small style="display:block;font-family:inherit">' + esc(m.note) + '</small>' : '') + '</div><button type="button" class="btn ghost small needs-write" data-act="ad-edit" data-m="' + esc(m.id) + '">Modifica</button></div>' +
-      cols.filter(a => (m.attivi || []).includes(a.id)).map(a => '<div class="rw"><span>' + esc(a.nome) + '</span>' + adCell(m, a).replace(/^<td>|<\/td>$/g, '') + '</div>').join('') + '</div>').join('') + '</div>';
+      cols.filter(a => (m.attivi || []).includes(a.id)).map(a => '<div class="rw"><span>' + esc(a.nome) + '</span>' + adCell(m, a).replace(/^<td>|<\/td>$/g, '') + '</div>').join('') +
+      (cols.some(a => !(m.attivi || []).includes(a.id)) ? '<div class="rw ad-off"><span>Attiva:</span><span class="ad-offs">' + cols.filter(a => !(m.attivi || []).includes(a.id)).map(a => '<button type="button" class="ad-on wide needs-write" data-m="' + esc(m.id) + '" data-a="' + esc(a.id) + '" aria-label="Attiva ' + esc(a.nome) + '">+ ' + esc(adLbl(a)) + '</button>').join('') + '</span></div>' : '') + '</div>').join('') + '</div>';
   } else {
     body.innerHTML = '<div class="ad-wrap"><table class="ad-t"><thead><tr><th class="cl">Cliente <small>' + plural(list.length, 'cliente', 'clienti') + '</small></th>' +
       cols.map(a => '<th title="' + esc(a.nome) + '">' + esc(adLbl(a)) + (a.tipo === 'trimestrale' ? '<small>trimestri</small>' : '') + '</th>').join('') + '<th></th></tr></thead><tbody>' +
@@ -1485,7 +1493,9 @@ function closeAdMenu() { const mn = $('ad-menu'); if (mn && !mn.hidden) { mn.hid
 function openAdMenu(btn) {
   const mn = $('ad-menu'), cur = btn.dataset.st || '';
   S.adMenu = {m: btn.dataset.m, k: btn.dataset.k, btn};
-  mn.innerHTML = '<div class="t">' + esc(btn.getAttribute('aria-label').split(':')[0]) + '</div>' + AD_ST.map(([st, lbl]) => '<button type="button" role="menuitemradio" aria-checked="' + (st === cur) + '" data-st="' + st + '"><i class="ad-c" data-st="' + st + '">' + (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '') + '</i>' + lbl + '</button>').join('');
+  mn.innerHTML = '<div class="t">' + esc(btn.getAttribute('aria-label').split(':')[0]) + '</div>' + AD_ST.map(([st, lbl]) => '<button type="button" role="menuitemradio" aria-checked="' + (st === cur) + '" data-st="' + st + '"><i class="ad-c" data-st="' + st + '">' + (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '') + '</i>' + lbl + '</button>').join('') +
+    '<hr><button type="button" role="menuitem" data-off="1" class="off">Disattiva per questo cliente</button>';
+  S.adMenu.a = btn.dataset.a;
   mn.hidden = false;
   const r = btn.getBoundingClientRect(), w = mn.offsetWidth, h = mn.offsetHeight;
   mn.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
@@ -1498,7 +1508,17 @@ async function setAdState(mid, k, st) {
   try { await db.collection('monitoraggio').doc(mid).update({stati, aggiornato: new Date().toISOString()}); }
   catch (err) { toast(writeError(err), true); }
 }
-$('ad-menu').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if (!b || !S.adMenu) return; const {m, k} = S.adMenu; closeAdMenu(); setAdState(m, k, b.dataset.st); });
+$('ad-menu').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !S.adMenu) return; const {m, k, a} = S.adMenu; closeAdMenu();
+  if (b.dataset.off) setAdActive(m, a, false); else setAdState(m, k, b.dataset.st);
+});
+// attiva / disattiva un adempimento per un cliente (gli stati già segnati restano salvati)
+async function setAdActive(mid, aid, on) {
+  const m = S.monitoraggio.find(x => x.id === mid); if (!m || !S.canWrite || !aid) return;
+  const attivi = (m.attivi || []).filter(x => x !== aid); if (on) attivi.push(aid);
+  try { await db.collection('monitoraggio').doc(mid).update({attivi, aggiornato: new Date().toISOString()}); }
+  catch (err) { toast(writeError(err), true); }
+}
 $('ad-menu').addEventListener('keydown', e => {
   const items = [...$('ad-menu').querySelectorAll('button')], i = items.indexOf(document.activeElement);
   if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
@@ -1508,6 +1528,7 @@ $('ad-menu').addEventListener('keydown', e => {
 document.addEventListener('mousedown', e => { if (S.adMenu && !e.target.closest('#ad-menu') && !e.target.closest('.ad-c')) closeAdMenu(); });
 addEventListener('scroll', () => { if (S.adMenu) { $('ad-menu').hidden = true; S.adMenu = null; } }, {passive: true, capture: true});
 $('view-adem').addEventListener('click', async e => {
+  const on = e.target.closest('#ad-body .ad-on'); if (on) { setAdActive(on.dataset.m, on.dataset.a, true); return; }
   const c = e.target.closest('#ad-body .ad-c'); if (c) { if (S.adMenu && S.adMenu.btn === c) closeAdMenu(); else openAdMenu(c); return; }
   const t = e.target.closest('.ad-tile'); if (t) { S.adOnly = S.adOnly === t.dataset.a ? '' : t.dataset.a; renderAdem(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -1538,9 +1559,9 @@ function openAdModal(mid) {
     $('adm-cli-list').innerHTML = sortClients(S.clienti.filter(x => x.attivo !== false && !present.has(x.id))).map(x => '<option value="' + esc((x.codice ? x.codice + ' — ' : '') + x.nome) + '"></option>').join('');
     $('adm-cli').value = '';
   }
-  $('adm-checks').innerHTML = adList(false).map(a => '<label><input type="checkbox" value="' + esc(a.id) + '"' + (m && (m.attivi || []).includes(a.id) ? ' checked' : '') + '> ' + esc(a.nome) + (a.tipo === 'trimestrale' ? ' <small>(trim.)</small>' : '') + '</label>').join('') || '<span class="hint">Nessun adempimento in anagrafica.</span>';
+  $('adm-hint').hidden = !!m;
   $('adm-note').value = m ? m.note || '' : ''; showErr('adm-err', '');
-  $('ad-modal').hidden = false; (m ? $('adm-checks').querySelector('input') : $('adm-cli')).focus();
+  $('ad-modal').hidden = false; (m ? $('adm-note') : $('adm-cli')).focus();
 }
 function closeAdModal() { $('ad-modal').hidden = true; S.adModal = null; }
 $('adm-cancel').addEventListener('click', closeAdModal);
@@ -1553,19 +1574,18 @@ function adFindClient(txt) {
 }
 $('adm-form').addEventListener('submit', async e => {
   e.preventDefault(); if (!S.adModal || !S.canWrite) return;
-  const attivi = [...$('adm-checks').querySelectorAll('input:checked')].map(i => i.value), note = $('adm-note').value.trim();
+  const note = $('adm-note').value.trim();
   try {
     if (S.adModal.mid) {
-      await db.collection('monitoraggio').doc(S.adModal.mid).update({attivi, note, aggiornato: new Date().toISOString()});
+      await db.collection('monitoraggio').doc(S.adModal.mid).update({note, aggiornato: new Date().toISOString()});
       toast('Monitoraggio aggiornato');
     } else {
       const c = adFindClient($('adm-cli').value);
       if (!c) return showErr('adm-err', 'Scegli il cliente dall\'elenco (scrivi nome o codice).');
       const id = monId(S.adAnno, c.id);
       if (S.monitoraggio.some(x => x.id === id)) return showErr('adm-err', c.nome + ' è già nel monitoraggio ' + S.adAnno + '.');
-      if (!attivi.length) return showErr('adm-err', 'Spunta almeno un adempimento.');
-      await db.collection('monitoraggio').doc(id).set({anno: Number(S.adAnno), clienteId: c.id, attivi, stati: {}, note, creato: new Date().toISOString()});
-      toast(c.nome + ' aggiunto al monitoraggio ' + S.adAnno);
+      await db.collection('monitoraggio').doc(id).set({anno: Number(S.adAnno), clienteId: c.id, attivi: [], stati: {}, note, creato: new Date().toISOString()});
+      toast(c.nome + ' aggiunto: ora attiva i suoi adempimenti con +');
     }
     closeAdModal();
   } catch (err) { showErr('adm-err', writeError(err)); }
