@@ -307,6 +307,59 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #fb-form .brand-lg{flex-direction:column;align-items:flex-start;gap:6px;font-size:1.25rem}
 #fb-form .brand-lg .logo{height:52px}
 #fb-forgot{border:0;background:transparent;color:var(--accent);font-weight:600;padding:0;align-self:flex-start;font-size:.85rem}
+/* adempimenti */
+.ad-filters .grow{flex:1 1 auto}
+.ad-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.ad-tile{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ad-tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ad-tile .nm{font-size:.82rem;font-weight:650;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.5em}
+.ad-tile.zero{opacity:.6}
+.ad-tile .v{font-family:var(--f-num);font-size:.86rem;color:var(--muted)}
+.ad-tile .v b{color:var(--ink);font-weight:600}
+.ad-tile .bar2{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;display:flex}
+.ad-tile .bar2 i{display:block;height:100%}
+.ad-tile .bar2 .f{background:var(--done)}.ad-tile .bar2 .c{background:var(--due);opacity:.75}
+.ad-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.82rem;color:var(--muted);margin:4px 0 12px}
+.ad-legend span{display:inline-flex;align-items:center;gap:6px}
+.ad-legend .ad-c{width:16px;height:16px;cursor:default}
+.ad-wrap{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ad-t{border-collapse:separate;border-spacing:0;width:100%;font-size:.9rem}
+.ad-t th,.ad-t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:nowrap}
+.ad-t thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);font-size:.74rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.ad-t thead th small{display:block;font-weight:500;letter-spacing:0;text-transform:none}
+.ad-t .cl{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;white-space:normal;min-width:200px;max-width:280px}
+.ad-t thead .cl{z-index:3;background:var(--surface-2)}
+.ad-t .cl b{display:block;font-weight:600;overflow-wrap:anywhere}
+.ad-t .cl small{color:var(--muted);font-family:var(--f-num)}
+.ad-t .cl .nt{display:block;color:var(--muted);font-size:.78rem;font-family:inherit}
+.ad-t tbody tr:hover td{background:var(--surface-2)}
+.ad-t td.na{color:var(--line)}
+.ad-q{display:inline-flex;gap:3px}
+.ad-c{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--muted);background:var(--surface);color:var(--muted);font:600 .72rem/1 var(--f-num);display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.ad-c[data-st="corso"]{border-color:var(--due);color:var(--due);background:linear-gradient(135deg,var(--due-soft) 50%,var(--surface) 50%)}
+.ad-c[data-st="fatto"]{border-color:var(--done);background:var(--done);color:#fff}
+.ad-c[data-st="nd"]{border:1.5px dashed var(--muted);color:var(--muted);background:var(--surface-2);text-decoration:line-through}
+.ad-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ad-t .ed{border:0;background:transparent;color:var(--accent);font-weight:600;padding:4px 6px;border-radius:6px}
+.ad-t .ed:hover{background:var(--accent-soft)}
+.ad-menu{position:fixed;z-index:26;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:170px}
+.ad-menu .t{font-size:.75rem;color:var(--muted);padding:4px 8px 6px;font-weight:600}
+.ad-menu button{border:0;background:transparent;text-align:left;padding:8px;border-radius:7px;display:flex;align-items:center;gap:10px;font-weight:550}
+.ad-menu button:hover,.ad-menu button:focus-visible{background:var(--surface-2)}
+.ad-menu button[aria-checked="true"]{background:var(--accent-soft)}
+.ad-menu .ad-c{width:18px;height:18px;cursor:inherit}
+.ad-modal{position:fixed;inset:0;background:rgba(8,16,20,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.ad-modal .card{width:100%;max-width:560px;max-height:100%;overflow:auto}
+.ad-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
+.ad-checks label{display:flex;gap:8px;align-items:center;font-size:.92rem}
+.ad-checks small{color:var(--muted)}
+.ad-empty{padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.ad-cards{display:flex;flex-direction:column;gap:12px}
+.ad-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ad-card .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.ad-card .hd b{display:block}.ad-card .hd small{color:var(--muted);font-family:var(--f-num)}
+.ad-card .rw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}
+@media (max-width:520px){.ad-checks{grid-template-columns:minmax(0,1fr)}}
 .logout{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 12px;font-size:.85rem;color:var(--muted)}
 .logout:hover{color:var(--ink);background:var(--surface-2)}
 </style>
@@ -320,6 +373,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <button role="tab" data-tab="riep" aria-selected="false">Riepilogo</button>
       <button role="tab" data-tab="clienti" aria-selected="false"><span class="lg">Schede cliente</span><span class="sm">Clienti</span></button>
       <button role="tab" data-tab="fatt" aria-selected="false">Fatture</button>
+      <button role="tab" data-tab="adem" aria-selected="false">Adempimenti</button>
       <button role="tab" data-tab="anag" aria-selected="false">Anagrafiche</button>
     </nav>
     <div class="sync" id="sync">Connessione all'archivio…</div>
@@ -419,12 +473,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="card tablecard"><div class="scroll"><table class="tbl fv"><thead><tr><th>Fattura</th><th>Segnata il</th><th>Cliente</th><th class="r">Rapportini</th><th class="r">Ore</th><th class="r">Importo</th><th></th></tr></thead><tbody id="fv-rows"></tbody></table></div></div>
     </section>
 
+    <!-- ADEMPIMENTI -->
+    <section id="view-adem" class="view" hidden>
+      <div class="dash-filters ad-filters">
+        <label class="inline">Anno <select id="ad-anno"></select></label>
+        <input id="ad-q" type="search" placeholder="Cerca cliente" aria-label="Cerca cliente" style="max-width:240px">
+        <label class="inline">Adempimento <select id="ad-only"></select></label>
+        <label class="check"><input type="checkbox" id="ad-todo"> Solo con adempimenti da completare</label>
+        <span class="grow"></span>
+        <button class="btn primary needs-write" type="button" id="ad-add">+ Aggiungi cliente</button>
+      </div>
+      <div class="ad-sum" id="ad-sum"></div>
+      <div class="ad-legend" aria-hidden="true"><span><i class="ad-c" data-st=""></i>Da fare</span><span><i class="ad-c" data-st="corso"></i>In corso</span><span><i class="ad-c" data-st="fatto"></i>Fatto</span><span><i class="ad-c" data-st="nd"></i>Non dovuto</span><span class="hint">Clicca una casella per cambiarne lo stato.</span></div>
+      <div id="ad-body"></div>
+    </section>
+
     <!-- ANAGRAFICHE -->
     <section id="view-anag" class="view" hidden>
       <div class="seg" id="a-tabs" role="group" aria-label="Anagrafica" style="margin-bottom:16px">
         <button type="button" data-k="clienti" aria-pressed="true">Clienti</button>
         <button type="button" data-k="servizi" aria-pressed="false">Servizi</button>
         <button type="button" data-k="operatori" aria-pressed="false">Operatori</button>
+        <button type="button" data-k="adempimenti" aria-pressed="false">Adempimenti</button>
         <button type="button" data-k="archivio" aria-pressed="false">Archivio</button>
       </div>
       <div class="split" id="a-split" data-sel="0">
@@ -461,6 +531,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </main>
 </div>
 
+<div id="ad-modal" class="ad-modal" hidden>
+  <form class="card form" id="adm-form" autocomplete="off" novalidate>
+    <h2 id="adm-title"></h2>
+    <div class="field" id="adm-cli-box"><label for="adm-cli">Cliente</label><input id="adm-cli" list="adm-cli-list" placeholder="Scrivi nome o codice e scegli dall'elenco"><datalist id="adm-cli-list"></datalist></div>
+    <div class="field"><span>Adempimenti attivi per questo cliente</span><div class="ad-checks" id="adm-checks"></div></div>
+    <div class="field"><label for="adm-note">Note (facoltative)</label><input id="adm-note" type="text" maxlength="300"></div>
+    <p class="err" id="adm-err" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn primary" type="submit" id="adm-save">Salva</button>
+      <button class="btn ghost" type="button" id="adm-cancel">Annulla</button>
+      <button class="btn danger" type="button" id="adm-del" style="margin-left:auto">Togli dal monitoraggio</button>
+    </div>
+  </form>
+</div>
+<div id="ad-menu" class="ad-menu" role="menu" hidden></div>
 <div id="modal" hidden>
   <form class="card form" id="m-form" autocomplete="off" novalidate>
     <h2>Modifica rapportino</h2>
@@ -532,7 +617,7 @@ if (!db) {
 }
 
 const S = {
-  clienti: [], servizi: [], rapportini: [], operatori: [], loaded: {c:false, s:false, r:false, o:false},
+  clienti: [], servizi: [], rapportini: [], operatori: [], adempimenti: [], monitoraggio: [], loaded: {c:false, s:false, r:false, o:false, a:false, m:false}, adErr: false,
   names: {}, meId: null, myName: '', canWrite: true,
   tab: 'nuovo', formClient: null, formService: null, unit: 'ore', comboIdx: 0,
   sel: null, shell: null, filter: 'da_fatturare', from: '', to: '', picked: new Set(), visible: [],
@@ -601,11 +686,12 @@ function onData() {
   renderAll();
   resolveNames();
 }
-function sub(name, key, flag) {
+function sub(name, key, flag, soft) {
   db.collection(name).onSnapshot(snap => {
     S[key] = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
-    S.loaded[flag] = true; onData();
+    S.loaded[flag] = true; if (soft) S.adErr = false; onData();
   }, err => {
+    if (soft) { S.adErr = true; S.loaded[flag] = true; renderAll(); return; } // gli adempimenti non bloccano il resto dell'app
     $('sync').textContent = 'Archivio non raggiungibile'; $('sync').classList.remove('ok');
   });
 }
@@ -625,7 +711,7 @@ async function resolveNames() {
 function setTab(t) {
   S.tab = t; lsSet('rapportini-tab', t);
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  $('view-nuovo').hidden = t !== 'nuovo'; $('view-riep').hidden = t !== 'riep'; $('view-clienti').hidden = t !== 'clienti'; $('view-fatt').hidden = t !== 'fatt'; $('view-anag').hidden = t !== 'anag';
+  $('view-nuovo').hidden = t !== 'nuovo'; $('view-riep').hidden = t !== 'riep'; $('view-clienti').hidden = t !== 'clienti'; $('view-fatt').hidden = t !== 'fatt'; $('view-adem').hidden = t !== 'adem'; closeAdMenu(); $('view-anag').hidden = t !== 'anag';
   hideTip();
   renderAll();
 }
@@ -637,6 +723,7 @@ function renderAll() {
   if (S.tab === 'riep') renderRiep();
   if (S.tab === 'clienti') renderClienti();
   if (S.tab === 'fatt') renderFatt();
+  if (S.tab === 'adem') renderAdem();
   if (S.tab === 'anag') renderAnag();
 }
 
@@ -1212,22 +1299,22 @@ function renderAnag() {
   $('a-split').dataset.sel = S.editing ? '1' : '0';
 }
 function renderAnagList() {
-  const ul = $('a-list'), kind = S.aKind, loaded = kind === 'clienti' ? S.loaded.c : kind === 'servizi' ? S.loaded.s : S.loaded.o;
+  const ul = $('a-list'), kind = S.aKind, loaded = kind === 'clienti' ? S.loaded.c : kind === 'servizi' ? S.loaded.s : kind === 'adempimenti' ? S.loaded.a : S.loaded.o;
   if (!loaded) { ul.innerHTML = '<li class="hint">Caricamento…</li>'; return; }
   const q = S.aSearch.trim().toLowerCase();
-  const src = kind === 'clienti' ? S.clienti : kind === 'servizi' ? S.servizi : S.operatori;
+  const src = kind === 'clienti' ? S.clienti : kind === 'servizi' ? S.servizi : kind === 'adempimenti' ? adList(true) : S.operatori;
   $('a-sort').hidden = kind !== 'clienti'; renderSortSegs();
   let list = src.filter(x => !q || (x.nome || '').toLowerCase().includes(q) || (x.codice || '').toLowerCase().includes(q));
   $('a-flags').hidden = kind !== 'clienti'; $('a-xls').hidden = kind !== 'clienti';
   if (kind === 'clienti') { renderFlags(); list = sortClients(list.filter(x => stateOk(x) || (S.editing && S.editing.id === x.id))); }
-  $('a-new').textContent = kind === 'clienti' ? 'Nuovo cliente' : kind === 'servizi' ? 'Nuovo servizio' : 'Nuovo operatore';
+  $('a-new').textContent = kind === 'clienti' ? 'Nuovo cliente' : kind === 'servizi' ? 'Nuovo servizio' : kind === 'adempimenti' ? 'Nuovo adempimento' : 'Nuovo operatore';
   if (!list.length) {
-    ul.innerHTML = '<li class="empty">' + ((kind === 'clienti' && noStateMsg()) || (src.length ? 'Nessun risultato.' : null) || (kind === 'clienti' ? 'Nessun cliente ancora.' : kind === 'operatori' ? 'Nessun operatore ancora.' : 'Nessun servizio ancora.<button class="btn needs-write" type="button" data-act="seed">Carica servizi di esempio</button><span class="hint">Potrai modificarli o disattivarli.</span>')) + '</li>';
+    ul.innerHTML = '<li class="empty">' + ((kind === 'clienti' && noStateMsg()) || (src.length ? 'Nessun risultato.' : null) || (kind === 'clienti' ? 'Nessun cliente ancora.' : kind === 'operatori' ? 'Nessun operatore ancora.' : kind === 'adempimenti' ? 'Nessun adempimento ancora.' : 'Nessun servizio ancora.<button class="btn needs-write" type="button" data-act="seed">Carica servizi di esempio</button><span class="hint">Potrai modificarli o disattivarli.</span>')) + '</li>';
     return;
   }
   ul.innerHTML = list.map(x => {
     const cur = S.editing && S.editing.kind === kind && S.editing.id === x.id;
-    const sub = kind === 'clienti' ? [x.codice, x.comune].filter(Boolean).join(' · ') : kind === 'servizi' ? svcSub(x) : '';
+    const sub = kind === 'clienti' ? [x.codice, x.comune].filter(Boolean).join(' · ') : kind === 'servizi' ? svcSub(x) : kind === 'adempimenti' ? (x.tipo === 'trimestrale' ? 'trimestrale' : 'annuale') + (x.breve && x.breve !== x.nome ? ' · colonna "' + x.breve + '"' : '') : '';
     return '<li><button type="button" data-id="' + esc(x.id) + '" aria-current="' + !!cur + '" class="' + (x.attivo === false ? 'off' : '') + '"><span><span class="nm">' + esc(x.nome) + '</span><span class="sub">' + esc(sub) + '</span></span>' + (x.attivo === false ? '<span class="tag">disattivato</span>' : '') + '</button></li>';
   }).join('');
 }
@@ -1249,11 +1336,11 @@ function renderEditor() {
   const box = $('a-editor');
   S.editorKey = S.editing ? S.editing.kind + ':' + (S.editing.id || 'new') : 'none';
   if (!S.editing) { box.innerHTML = '<div class="empty">Scegli una voce dall\'elenco o creane una nuova.</div>'; return; }
-  const {kind, id} = S.editing, rec = id ? (kind === 'clienti' ? cById(id) : kind === 'servizi' ? sById(id) : oById(id)) : {};
+  const {kind, id} = S.editing, rec = id ? (kind === 'clienti' ? cById(id) : kind === 'servizi' ? sById(id) : kind === 'adempimenti' ? adById(id) : oById(id)) : {};
   if (id && !rec) { S.editing = null; S.editorKey = 'none'; box.innerHTML = '<div class="empty">Voce non trovata.</div>'; return; }
   const v = k => esc(rec[k] == null ? '' : rec[k]);
-  const used = id && S.rapportini.some(r => kind === 'clienti' ? r.clienteId === id : kind === 'servizi' ? r.servizioId === id : r.operatoreId === id);
-  const nm = {clienti: 'cliente', servizi: 'servizio', operatori: 'operatore'}[kind];
+  const used = id && (kind === 'adempimenti' ? S.monitoraggio.some(m => (m.attivi || []).includes(id)) : S.rapportini.some(r => kind === 'clienti' ? r.clienteId === id : kind === 'servizi' ? r.servizioId === id : r.operatoreId === id));
+  const nm = {clienti: 'cliente', servizi: 'servizio', operatori: 'operatore', adempimenti: 'adempimento'}[kind];
   let h = '<form id="a-form" class="form" autocomplete="off" novalidate><div class="head-row"><h2>' + (id ? 'Modifica ' : 'Nuovo ') + nm + '</h2><button class="back" style="display:block;padding:0" type="button" data-act="a-close">Chiudi</button></div>';
   if (kind === 'clienti') {
     h += '<div class="field"><label for="f-nome">Ragione sociale *</label><input id="f-nome" value="' + v('nome') + '"></div>' +
@@ -1266,6 +1353,12 @@ function renderEditor() {
       '<div class="row2"><div class="field"><label for="f-tel">Telefono</label><input id="f-tel" value="' + v('tel') + '"></div>' +
       '<div class="field"><label for="f-email">Email</label><input id="f-email" value="' + v('email') + '"></div></div>' +
       '<div class="field"><label for="f-note">Note</label><textarea id="f-note" rows="3">' + v('note') + '</textarea></div>';
+  } else if (kind === 'adempimenti') {
+    const tp = rec.tipo === 'trimestrale' ? 'trimestrale' : 'annuale';
+    h += '<div class="field"><label for="f-nome">Nome dell\'adempimento *</label><input id="f-nome" value="' + v('nome') + '" placeholder="es. Dichiarazione annuale IVA"></div>' +
+      '<div class="row2"><div class="field"><label for="f-breve">Etichetta breve della colonna</label><input id="f-breve" maxlength="16" value="' + v('breve') + '" placeholder="es. Dich. IVA"><small class="hint">Se vuota si usa il nome.</small></div>' +
+      '<div class="field"><label for="f-tipo">Periodicità</label><select id="f-tipo"><option value="annuale"' + (tp === 'annuale' ? ' selected' : '') + '>Annuale (una casella)</option><option value="trimestrale"' + (tp === 'trimestrale' ? ' selected' : '') + '>Trimestrale (4 caselle)</option></select></div></div>' +
+      '<div class="field" style="max-width:200px"><label for="f-ordine">Posizione nella tabella</label><input id="f-ordine" inputmode="numeric" value="' + v('ordine') + '" placeholder="es. 3"><small class="hint">Le colonne vanno da 1 in su.</small></div>';
   } else if (kind === 'operatori') {
     h += '<div class="field"><label for="f-nome">Nome *</label><input id="f-nome" value="' + v('nome') + '" placeholder="es. Elisa"><small class="hint">Compare nel menu "Operatore" dell\'inserimento.</small></div>';
   } else {
@@ -1275,9 +1368,9 @@ function renderEditor() {
       '<div class="field"><label for="f-unita">Si registra</label><select id="f-unita"><option value="ore"' + (un === 'ore' ? ' selected' : '') + '>A ore</option><option value="numero"' + (un === 'numero' ? ' selected' : '') + '>A unità (prezzo di listino)</option><option value="importo"' + (un === 'importo' ? ' selected' : '') + '>A importo libero</option></select></div></div>' +
       '<div class="field" id="f-tar-box"' + (un === 'importo' ? ' hidden' : '') + '><label for="f-tariffa" id="f-tar-lbl">' + (un === 'numero' ? 'Prezzo unitario (€)' : 'Tariffa oraria (€/h)') + '</label><input id="f-tariffa" inputmode="decimal" value="' + v('tariffa') + '" placeholder="facoltativa"><small class="hint">IVA esclusa. Se manca, l\'importo si scrive a mano.</small></div>';
   }
-  if (id) h += '<label class="check"><input type="checkbox" id="f-attivo"' + (rec.attivo !== false ? ' checked' : '') + '> ' + (kind === 'clienti' ? 'Cliente attivo' : kind === 'servizi' ? 'Servizio attivo (compare nell\'inserimento)' : 'Operatore attivo (compare nel menu)') + '</label>';
+  if (id) h += '<label class="check"><input type="checkbox" id="f-attivo"' + (rec.attivo !== false ? ' checked' : '') + '> ' + (kind === 'clienti' ? 'Cliente attivo' : kind === 'servizi' ? 'Servizio attivo (compare nell\'inserimento)' : kind === 'adempimenti' ? 'Adempimento attivo (compare nel monitoraggio)' : 'Operatore attivo (compare nel menu)') + '</label>';
   h += '<p class="err" id="f-err" role="alert" hidden></p><div class="actions"><button class="btn primary needs-write" type="submit">Salva</button>';
-  if (id) h += used ? '<span class="hint">Ha rapportini registrati: puoi disattivarlo ma non eliminarlo.</span>' : '<button class="btn danger needs-write" type="button" data-act="a-del" style="margin-left:auto">Elimina</button>';
+  if (id) h += used ? '<span class="hint">' + (kind === 'adempimenti' ? 'È attivo per qualche cliente' : 'Ha rapportini registrati') + ': puoi disattivarlo ma non eliminarlo.</span>' : '<button class="btn danger needs-write" type="button" data-act="a-del" style="margin-left:auto">Elimina</button>';
   box.innerHTML = h + '</div></form>';
   if (!id) { const n = $('f-nome'); if (n) n.focus(); }
 }
@@ -1302,13 +1395,186 @@ $('a-editor').addEventListener('submit', async e => {
   const data = kind === 'clienti'
     ? {nome, codice: $('f-codice').value.trim(), comune: $('f-comune').value.trim(), piva: $('f-piva').value.trim(), cf: $('f-cf').value.trim(), referente: $('f-referente').value.trim(), tariffa: parseOpt($('f-tariffa').value), tel: $('f-tel').value.trim(), email: $('f-email').value.trim(), note: $('f-note').value.trim()}
     : kind === 'operatori' ? {nome}
+    : kind === 'adempimenti' ? {nome, breve: $('f-breve').value.trim(), tipo: $('f-tipo').value, ordine: parseInt($('f-ordine').value, 10) || (adList(true).length + 1)}
     : {nome, codice: $('f-codice').value.trim(), unita: $('f-unita').value, tariffa: $('f-unita').value === 'importo' ? null : parseOpt($('f-tariffa').value)};
   try {
     if (id) { if ($('f-attivo')) data.attivo = $('f-attivo').checked; await db.collection(kind).doc(id).update(data); }
     else { data.attivo = true; data.creato = new Date().toISOString(); await db.collection(kind).doc().set(data); }
-    toast(id ? 'Modifiche salvate' : (kind === 'clienti' ? 'Cliente aggiunto' : kind === 'servizi' ? 'Servizio aggiunto' : 'Operatore aggiunto'));
+    toast(id ? 'Modifiche salvate' : (kind === 'clienti' ? 'Cliente aggiunto' : kind === 'servizi' ? 'Servizio aggiunto' : kind === 'adempimenti' ? 'Adempimento aggiunto' : 'Operatore aggiunto'));
     S.editing = null; renderAnag();
   } catch (err) { showErr('f-err', writeError(err)); }
+});
+
+/* ---------- ADEMPIMENTI: monitoraggio degli adempimenti dichiarativi per cliente e anno ---------- */
+// elenco iniziale, dalla tabella del collega (id fissi: due persone che aprono insieme non creano doppioni)
+const AD_DEFAULT = [
+  ['a-contabilita', 'Contabilità', 'Contabilità', 'trimestrale'], ['a-redditi', 'Modello Redditi e IRAP', 'Redditi/IRAP', 'annuale'],
+  ['a-iva', 'Dichiarazione annuale IVA', 'Dich. IVA', 'annuale'], ['a-lipe', 'Liquidazioni periodiche IVA', 'Liq. IVA', 'trimestrale'],
+  ['a-cu', 'CU', 'CU', 'annuale'], ['a-770', 'Modello 770', '770', 'annuale'], ['a-ras', 'Gestione RAS', 'RAS', 'annuale'],
+  ['a-uniemens', 'Uniemens', 'Uniemens', 'trimestrale'], ['a-runts', 'Deposito bilancio RUNTS', 'Bil. RUNTS', 'annuale']];
+const AD_ST = [['', 'Da fare', '○'], ['corso', 'In corso', '◐'], ['fatto', 'Fatto', '✓'], ['nd', 'Non dovuto', '–']];
+const adById = id => S.adempimenti.find(a => a.id === id);
+function adList(all) { return S.adempimenti.filter(a => all || a.attivo !== false).slice().sort((a, b) => (a.ordine || 99) - (b.ordine || 99) || (a.nome || '').localeCompare(b.nome || '', 'it')); }
+const adKeys = a => a.tipo === 'trimestrale' ? [1, 2, 3, 4].map(q => a.id + '_T' + q) : [a.id];
+const adLbl = a => a.breve || a.nome;
+const monId = (anno, cid) => 'm' + anno + '_' + String(cid).replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
+S.adAnno = new Date().getFullYear(); S.adQ = ''; S.adOnly = ''; S.adTodo = false; S.adSeeded = false; S.adMenu = null; S.adModal = null;
+async function adSeed() {
+  if (S.adSeeded || !S.canWrite || !S.loaded.a || S.adErr || S.adempimenti.length) return;
+  S.adSeeded = true;
+  try { for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries()) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, creato: new Date().toISOString()}); }
+  catch (e) { S.adSeeded = false; }
+}
+function adRows() { return S.monitoraggio.filter(m => Number(m.anno) === Number(S.adAnno)); }
+// conteggio delle caselle di una riga (o di tutte): fatto, in corso, da fare
+function adCount(rows, a) {
+  const t = {fatto: 0, corso: 0, da: 0};
+  rows.forEach(m => { if (!(m.attivi || []).includes(a.id)) return; adKeys(a).forEach(k => { const st = (m.stati || {})[k] || ''; if (st === 'fatto') t.fatto++; else if (st === 'corso') t.corso++; else if (st !== 'nd') t.da++; }); });
+  return t;
+}
+function adRowTodo(m, cols) { return cols.some(a => (m.attivi || []).includes(a.id) && adKeys(a).some(k => { const st = (m.stati || {})[k] || ''; return st === '' || st === 'corso'; })); }
+function adCell(m, a) {
+  if (!(m.attivi || []).includes(a.id)) return '<td class="na" title="Non attivo per questo cliente">—</td>';
+  const one = (k, txt, lbl) => { const st = (m.stati || {})[k] || '', d = AD_ST.find(x => x[0] === st);
+    return '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1]) + '" aria-label="' + esc(lbl + ': ' + d[1]) + '">' + (txt || (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '')) + '</button>'; };
+  if (a.tipo !== 'trimestrale') return '<td>' + one(a.id, '', adLbl(a)) + '</td>';
+  return '<td><span class="ad-q">' + [1, 2, 3, 4].map(q => one(a.id + '_T' + q, String(q), adLbl(a) + ' ' + q + '° trimestre')).join('') + '</span></td>';
+}
+function renderAdem() {
+  adSeed();
+  const body = $('ad-body'), now = new Date().getFullYear();
+  const years = [...new Set(S.monitoraggio.map(m => Number(m.anno)).filter(Boolean).concat([now + 1, now, now - 1, Number(S.adAnno)]))].sort((a, b) => b - a);
+  const sel = $('ad-anno'), yo = years.map(y => '<option>' + y + '</option>').join('');
+  if (sel.dataset.h !== yo) { sel.innerHTML = yo; sel.dataset.h = yo; } sel.value = String(S.adAnno);
+  const all = adList(false), oo = '<option value="">Tutti</option>' + all.map(a => '<option value="' + esc(a.id) + '">' + esc(a.nome) + '</option>').join('');
+  if ($('ad-only').dataset.h !== oo) { $('ad-only').innerHTML = oo; $('ad-only').dataset.h = oo; }
+  if (S.adOnly && !adById(S.adOnly)) S.adOnly = ''; $('ad-only').value = S.adOnly;
+  if (S.adErr) { $('ad-sum').innerHTML = ''; body.innerHTML = '<div class="card ad-empty"><b>Sezione non ancora abilitata nell\'archivio online.</b><span>Va aggiornata una regola di sicurezza in Firebase: chiedi a chi amministra l\'app.</span></div>'; return; }
+  if (!S.loaded.a || !S.loaded.m || !S.loaded.c) { body.innerHTML = '<p class="hint">Caricamento…</p>'; return; }
+  const cols = S.adOnly ? all.filter(a => a.id === S.adOnly) : all, rows = adRows();
+  // riquadri di riepilogo: uno per adempimento, cliccabile per filtrare
+  $('ad-sum').innerHTML = all.map(a => { const t = adCount(rows, a), tot = t.fatto + t.corso + t.da;
+    return '<button type="button" class="ad-tile' + (tot ? '' : ' zero') + '" data-a="' + esc(a.id) + '" aria-pressed="' + (S.adOnly === a.id) + '" title="' + esc(a.nome) + '"><span class="nm">' + esc(a.nome) + '</span><span class="v"><b>' + t.fatto + '</b> / ' + tot + ' fatti' + (t.corso ? ' · ' + t.corso + ' in corso' : '') + '</span>' +
+      '<span class="bar2">' + (tot ? '<i class="f" style="width:' + (t.fatto / tot * 100).toFixed(1) + '%"></i><i class="c" style="width:' + (t.corso / tot * 100).toFixed(1) + '%"></i>' : '') + '</span></button>'; }).join('');
+  if (!rows.length) {
+    const prev = S.monitoraggio.filter(m => Number(m.anno) === Number(S.adAnno) - 1).length;
+    body.innerHTML = '<div class="card ad-empty"><b>Nessun cliente nel monitoraggio ' + S.adAnno + '.</b>' +
+      (prev ? '<span>Puoi ripartire dai ' + prev + ' clienti del ' + (S.adAnno - 1) + ', con gli stessi adempimenti attivi e tutto "da fare".</span><button class="btn primary needs-write" type="button" data-act="ad-copy">Copia clienti dal ' + (S.adAnno - 1) + '</button>' : '<span>Premi "+ Aggiungi cliente" per iniziare.</span>') + '</div>';
+    return;
+  }
+  const q = S.adQ.trim().toLowerCase();
+  let list = rows.map(m => ({m, c: cById(m.clienteId)})).filter(x => x.c);
+  if (q) list = list.filter(x => (x.c.nome || '').toLowerCase().includes(q) || (x.c.codice || '').toLowerCase().includes(q));
+  if (S.adOnly) list = list.filter(x => (x.m.attivi || []).includes(S.adOnly));
+  if (S.adTodo) list = list.filter(x => adRowTodo(x.m, cols));
+  const order = sortClients(list.map(x => x.c)).map(c => c.id); list.sort((a, b) => order.indexOf(a.c.id) - order.indexOf(b.c.id));
+  if (!list.length) { body.innerHTML = '<div class="card ad-empty">Nessun cliente corrisponde ai filtri.</div>'; return; }
+  const mob = innerWidth < 720;
+  if (mob) {
+    body.innerHTML = '<div class="ad-cards">' + list.map(({m, c}) => '<div class="ad-card"><div class="hd"><div><b>' + esc(c.nome) + '</b><small>' + esc(c.codice || '') + '</small>' + (m.note ? '<small style="display:block;font-family:inherit">' + esc(m.note) + '</small>' : '') + '</div><button type="button" class="btn ghost small needs-write" data-act="ad-edit" data-m="' + esc(m.id) + '">Modifica</button></div>' +
+      cols.filter(a => (m.attivi || []).includes(a.id)).map(a => '<div class="rw"><span>' + esc(a.nome) + '</span>' + adCell(m, a).replace(/^<td>|<\/td>$/g, '') + '</div>').join('') + '</div>').join('') + '</div>';
+  } else {
+    body.innerHTML = '<div class="ad-wrap"><table class="ad-t"><thead><tr><th class="cl">Cliente <small>' + plural(list.length, 'cliente', 'clienti') + '</small></th>' +
+      cols.map(a => '<th title="' + esc(a.nome) + '">' + esc(adLbl(a)) + (a.tipo === 'trimestrale' ? '<small>trimestri</small>' : '') + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+      list.map(({m, c}) => '<tr><td class="cl"><b>' + esc(c.nome) + '</b><small>' + esc(c.codice || '') + '</small>' + (m.note ? '<span class="nt">' + esc(m.note) + '</span>' : '') + '</td>' + cols.map(a => adCell(m, a)).join('') +
+        '<td><button type="button" class="ed needs-write" data-act="ad-edit" data-m="' + esc(m.id) + '" title="Adempimenti attivi e note">Modifica</button></td></tr>').join('') + '</tbody></table></div>';
+  }
+}
+// menu dello stato di una casella
+function closeAdMenu() { const mn = $('ad-menu'); if (mn && !mn.hidden) { mn.hidden = true; if (S.adMenu && S.adMenu.btn && document.body.contains(S.adMenu.btn)) S.adMenu.btn.focus(); } S.adMenu = null; }
+function openAdMenu(btn) {
+  const mn = $('ad-menu'), cur = btn.dataset.st || '';
+  S.adMenu = {m: btn.dataset.m, k: btn.dataset.k, btn};
+  mn.innerHTML = '<div class="t">' + esc(btn.getAttribute('aria-label').split(':')[0]) + '</div>' + AD_ST.map(([st, lbl]) => '<button type="button" role="menuitemradio" aria-checked="' + (st === cur) + '" data-st="' + st + '"><i class="ad-c" data-st="' + st + '">' + (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '') + '</i>' + lbl + '</button>').join('');
+  mn.hidden = false;
+  const r = btn.getBoundingClientRect(), w = mn.offsetWidth, h = mn.offsetHeight;
+  mn.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+  mn.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  (mn.querySelector('[aria-checked="true"]') || mn.querySelector('button')).focus();
+}
+async function setAdState(mid, k, st) {
+  const m = S.monitoraggio.find(x => x.id === mid); if (!m || !S.canWrite) return;
+  const stati = Object.assign({}, m.stati || {}); if (st) stati[k] = st; else delete stati[k];
+  try { await db.collection('monitoraggio').doc(mid).update({stati, aggiornato: new Date().toISOString()}); }
+  catch (err) { toast(writeError(err), true); }
+}
+$('ad-menu').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if (!b || !S.adMenu) return; const {m, k} = S.adMenu; closeAdMenu(); setAdState(m, k, b.dataset.st); });
+$('ad-menu').addEventListener('keydown', e => {
+  const items = [...$('ad-menu').querySelectorAll('button')], i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeAdMenu(); }
+});
+document.addEventListener('mousedown', e => { if (S.adMenu && !e.target.closest('#ad-menu') && !e.target.closest('.ad-c')) closeAdMenu(); });
+addEventListener('scroll', () => { if (S.adMenu) { $('ad-menu').hidden = true; S.adMenu = null; } }, {passive: true, capture: true});
+$('view-adem').addEventListener('click', async e => {
+  const c = e.target.closest('#ad-body .ad-c'); if (c) { if (S.adMenu && S.adMenu.btn === c) closeAdMenu(); else openAdMenu(c); return; }
+  const t = e.target.closest('.ad-tile'); if (t) { S.adOnly = S.adOnly === t.dataset.a ? '' : t.dataset.a; renderAdem(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'ad-edit') openAdModal(b.dataset.m);
+  else if (b.dataset.act === 'ad-copy') adCopyYear(b);
+});
+$('ad-anno').addEventListener('change', e => { S.adAnno = Number(e.target.value); closeAdMenu(); renderAdem(); });
+$('ad-q').addEventListener('input', e => { S.adQ = e.target.value; renderAdem(); });
+$('ad-only').addEventListener('change', e => { S.adOnly = e.target.value; renderAdem(); });
+$('ad-todo').addEventListener('change', e => { S.adTodo = e.target.checked; renderAdem(); });
+$('ad-add').addEventListener('click', () => openAdModal(null));
+async function adCopyYear(btn) {
+  if (!S.canWrite) return;
+  const from = S.monitoraggio.filter(m => Number(m.anno) === Number(S.adAnno) - 1); btn.disabled = true; let n = 0;
+  try { for (const m of from) { const id = monId(S.adAnno, m.clienteId); if (S.monitoraggio.some(x => x.id === id)) continue; await db.collection('monitoraggio').doc(id).set({anno: Number(S.adAnno), clienteId: m.clienteId, attivi: (m.attivi || []).slice(), stati: {}, note: m.note || '', creato: new Date().toISOString()}); n++; }
+    toast(plural(n, 'cliente copiato', 'clienti copiati') + ' nel ' + S.adAnno); }
+  catch (err) { toast(writeError(err), true); btn.disabled = false; }
+}
+// finestra: aggiungi un cliente / modifica adempimenti attivi e note
+function openAdModal(mid) {
+  if (!S.canWrite) return;
+  const m = mid ? S.monitoraggio.find(x => x.id === mid) : null, c = m ? cById(m.clienteId) : null;
+  S.adModal = {mid, delArm: false};
+  $('adm-title').textContent = m ? (c ? c.nome : 'Cliente') + ' · ' + S.adAnno : 'Aggiungi cliente al monitoraggio ' + S.adAnno;
+  $('adm-cli-box').hidden = !!m; $('adm-del').hidden = !m; $('adm-del').textContent = 'Togli dal monitoraggio';
+  if (!m) {
+    const present = new Set(adRows().map(x => x.clienteId));
+    $('adm-cli-list').innerHTML = sortClients(S.clienti.filter(x => x.attivo !== false && !present.has(x.id))).map(x => '<option value="' + esc((x.codice ? x.codice + ' — ' : '') + x.nome) + '"></option>').join('');
+    $('adm-cli').value = '';
+  }
+  $('adm-checks').innerHTML = adList(false).map(a => '<label><input type="checkbox" value="' + esc(a.id) + '"' + (m && (m.attivi || []).includes(a.id) ? ' checked' : '') + '> ' + esc(a.nome) + (a.tipo === 'trimestrale' ? ' <small>(trim.)</small>' : '') + '</label>').join('') || '<span class="hint">Nessun adempimento in anagrafica.</span>';
+  $('adm-note').value = m ? m.note || '' : ''; showErr('adm-err', '');
+  $('ad-modal').hidden = false; (m ? $('adm-checks').querySelector('input') : $('adm-cli')).focus();
+}
+function closeAdModal() { $('ad-modal').hidden = true; S.adModal = null; }
+$('adm-cancel').addEventListener('click', closeAdModal);
+$('ad-modal').addEventListener('mousedown', e => { if (e.target === $('ad-modal')) closeAdModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ad-modal').hidden) closeAdModal(); });
+function adFindClient(txt) {
+  const t = txt.trim().toLowerCase(); if (!t) return null;
+  return S.clienti.find(x => ((x.codice ? x.codice + ' — ' : '') + x.nome).toLowerCase() === t) || S.clienti.find(x => (x.codice || '').toLowerCase() === t) || S.clienti.find(x => (x.nome || '').toLowerCase() === t)
+    || (S.clienti.filter(x => (x.nome || '').toLowerCase().includes(t) || (x.codice || '').toLowerCase().includes(t)).length === 1 ? S.clienti.find(x => (x.nome || '').toLowerCase().includes(t) || (x.codice || '').toLowerCase().includes(t)) : null);
+}
+$('adm-form').addEventListener('submit', async e => {
+  e.preventDefault(); if (!S.adModal || !S.canWrite) return;
+  const attivi = [...$('adm-checks').querySelectorAll('input:checked')].map(i => i.value), note = $('adm-note').value.trim();
+  try {
+    if (S.adModal.mid) {
+      await db.collection('monitoraggio').doc(S.adModal.mid).update({attivi, note, aggiornato: new Date().toISOString()});
+      toast('Monitoraggio aggiornato');
+    } else {
+      const c = adFindClient($('adm-cli').value);
+      if (!c) return showErr('adm-err', 'Scegli il cliente dall\'elenco (scrivi nome o codice).');
+      const id = monId(S.adAnno, c.id);
+      if (S.monitoraggio.some(x => x.id === id)) return showErr('adm-err', c.nome + ' è già nel monitoraggio ' + S.adAnno + '.');
+      if (!attivi.length) return showErr('adm-err', 'Spunta almeno un adempimento.');
+      await db.collection('monitoraggio').doc(id).set({anno: Number(S.adAnno), clienteId: c.id, attivi, stati: {}, note, creato: new Date().toISOString()});
+      toast(c.nome + ' aggiunto al monitoraggio ' + S.adAnno);
+    }
+    closeAdModal();
+  } catch (err) { showErr('adm-err', writeError(err)); }
+});
+$('adm-del').addEventListener('click', async () => {
+  if (!S.adModal || !S.adModal.mid) return;
+  if (!S.adModal.delArm) { S.adModal.delArm = true; $('adm-del').textContent = 'Conferma: togli dal ' + S.adAnno; return; }
+  try { await db.collection('monitoraggio').doc(S.adModal.mid).delete(); toast('Cliente tolto dal monitoraggio ' + S.adAnno); closeAdModal(); }
+  catch (err) { showErr('adm-err', writeError(err)); }
 });
 
 /* ---------- GRAFICI (SVG disegnato a mano, nessuna libreria: funziona anche senza internet) ---------- */
@@ -1467,10 +1733,10 @@ function renderClientTrend(c) {
   $('c-trend-sub').textContent = tot ? (m === 'ore' ? 'Ore' : 'Importi') + ' per mese del lavoro · totale ' + fmtVal(round2(tot), m) : 'Nessun rapportino negli ultimi 12 mesi.';
   colChart(box, {keys, due: ag.due, done: ag.done, measure: m, height: 170, showYear: true, label: 'Ultimi 12 mesi di ' + c.nome});
 }
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { hideTip(); if (S.tab === 'riep') renderRiep(); if (S.tab === 'clienti' && S.sel) renderScheda(); }, 150); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { hideTip(); closeAdMenu(); if (S.tab === 'adem') renderAdem(); if (S.tab === 'riep') renderRiep(); if (S.tab === 'clienti' && S.sel) renderScheda(); }, 150); });
 
 /* ---------- ARCHIVIO: copia di sicurezza ed importazione ---------- */
-const ARCH_COLS = ['clienti', 'servizi', 'operatori', 'rapportini'];
+const ARCH_COLS = ['clienti', 'servizi', 'operatori', 'rapportini', 'adempimenti', 'monitoraggio'];
 S.archData = null; S.archArm = false; S.archBusy = false;
 function renderArch() {
   $('arch-exp-info').textContent = ARCH_COLS.map(c => S[c].length + ' ' + c).join(' · ');
@@ -1683,9 +1949,10 @@ $('xi-imp').addEventListener('click', async () => {
 
 /* ---------- avvio ---------- */
 $('n-data').value = todayStr();
-const saved = lsGet('rapportini-tab'); if (saved === 'riep' || saved === 'clienti' || saved === 'fatt' || saved === 'anag') setTab(saved); else setTab('nuovo');
+const saved = lsGet('rapportini-tab'); if (saved === 'riep' || saved === 'clienti' || saved === 'fatt' || saved === 'adem' || saved === 'anag') setTab(saved); else setTab('nuovo');
 setUnit('ore');
 sub('clienti', 'clienti', 'c'); sub('servizi', 'servizi', 's'); sub('rapportini', 'rapportini', 'r'); sub('operatori', 'operatori', 'o');
+sub('adempimenti', 'adempimenti', 'a', true); sub('monitoraggio', 'monitoraggio', 'm', true);
 try {
   if (user) {
     S.meId = await user.id();
