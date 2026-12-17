@@ -20,7 +20,7 @@ const userReady = new Promise(r => { resolveUser = r; });
 let firstState = true;
 onAuthStateChanged(auth, u => {
   if (u) { $('fb-login').hidden = true; resolveUser(u); }
-  else if (firstState || !document.body.classList.contains('fb-in')) { $('fb-login').hidden = false; setTimeout(() => $('fb-email').focus(), 50); }
+  else if (firstState || !document.body.classList.contains('fb-in')) { $('fb-login').hidden = false; setTimeout(() => { const ae = document.activeElement; if (!ae || ae === document.body) $('fb-email').focus(); }, 50); }
   else location.reload(); // uscita o sessione scaduta: si riparte dalla schermata di accesso
   firstState = false;
 });

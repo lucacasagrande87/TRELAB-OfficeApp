@@ -372,6 +372,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-modal{position:fixed;inset:0;background:rgba(8,16,20,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .ad-modal .card{width:100%;max-width:560px;max-height:100%;overflow:auto}
 .ad-modal .ad-rev-card{max-width:920px}
+.svc-pick{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.svc-pick label{display:flex;gap:8px;align-items:baseline;font-size:.88rem}.svc-pick small{color:var(--muted)}
 .ad-sum-h{margin:0 0 8px;font-size:.84rem}
 .ad-check{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.92rem}
 .ad-check .grow{flex:1 1 240px}
@@ -959,12 +961,14 @@ function setupRif() {
   else if (a.tipo === 'trimestrale') { let q = Math.floor(d.getMonth() / 3) - 1; if (q < 0) { q = 3; y--; } per = String(q + 1);
     $('n-rif-p').innerHTML = [1, 2, 3, 4].map(q => '<option value="' + q + '">' + q + '° trimestre</option>').join(''); }
   $('n-rif-p').hidden = a.tipo !== 'mensile' && a.tipo !== 'trimestrale'; $('n-rif-p').value = per;
-  $('n-rif-y').innerHTML = [y - 2, y - 1, y, y + 1].map(v => '<option>' + v + '</option>').join(''); $('n-rif-y').value = String(y);
-  $('lbl-rif').textContent = (a.tipo === 'mensile' ? 'Mese di riferimento' : a.tipo === 'trimestrale' ? 'Trimestre di riferimento' : 'Anno del monitoraggio') + ' · ' + a.nome;
+  const prec = a.tipo === 'annuale' && a.annoPrec; // l'opzione mostra l'anno di riferimento, il valore è l'anno del monitoraggio
+  $('n-rif-y').innerHTML = [y - 2, y - 1, y, y + 1].map(v => '<option value="' + v + '">' + (prec ? v - 1 : v) + '</option>').join(''); $('n-rif-y').value = String(y);
+  $('lbl-rif').textContent = (a.tipo === 'mensile' ? 'Mese di riferimento' : a.tipo === 'trimestrale' ? 'Trimestre di riferimento' : prec ? 'Anno a cui si riferisce' : 'Anno del monitoraggio') + ' · ' + a.nome;
   rifHint();
 }
 function rifHint() { const a = svcAdem(S.formService); if (!a) return;
-  $('n-rif-hint').textContent = 'Registrando, nel monitoraggio Adempimenti ' + $('n-rif-y').value + ' la casella diventa "Fatto"' + (a.annoPrec ? ' (riferito al ' + (Number($('n-rif-y').value) - 1) + ')' : '') + '.'; }
+  const yy = Number($('n-rif-y').value);
+  $('n-rif-hint').textContent = 'Registrando, nel monitoraggio Adempimenti ' + yy + ' la casella diventa "Fatto"' + (a.annoPrec ? ' (riferito al ' + (yy - 1) + ')' : '') + (a.tipo === 'annuale' ? ' e il numero nella casella aumenta della quantità' : '') + '.'; }
 $('n-rif-y').addEventListener('change', rifHint);
 $('n-data').addEventListener('change', () => { if (!$('n-rif-box').hidden) setupRif(); });
 function rifLabel(rif) { if (!rif) return ''; if (rif.includes(',')) return rif.split(',').map(rifLabel).join(' + '); const y = rif.slice(0, 4), p = rif.slice(5);
@@ -1450,8 +1454,8 @@ function renderEditor() {
     h += '<div class="field"><label for="f-nome">Nome dell\'adempimento *</label><input id="f-nome" value="' + v('nome') + '" placeholder="es. Dichiarazione annuale IVA"></div>' +
       '<div class="row2"><div class="field"><label for="f-breve">Etichetta breve della colonna</label><input id="f-breve" maxlength="16" value="' + v('breve') + '" placeholder="es. Dich. IVA"><small class="hint">Se vuota si usa il nome.</small></div>' +
       '<div class="field"><label for="f-tipo">Periodicità</label><select id="f-tipo"><option value="annuale"' + (tp === 'annuale' ? ' selected' : '') + '>Annuale (una casella)</option><option value="trimestrale"' + (tp === 'trimestrale' ? ' selected' : '') + '>Trimestrale (4 caselle)</option><option value="mensile"' + (tp === 'mensile' ? ' selected' : '') + '>Mensile (12 caselle)</option></select></div></div>' +
-      '<div class="field"><label for="f-svc">Servizio collegato ai rapportini</label><select id="f-svc"><option value="">Nessuno</option>' + S.servizi.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'it')).map(x => '<option value="' + esc(x.id) + '"' + (x.id === ls ? ' selected' : '') + '>' + esc(x.nome + (x.codice ? ' (' + x.codice + ')' : '')) + '</option>').join('') + '</select>' +
-      '<small class="hint">Quando registri un rapportino con questo servizio, l\'app chiede il periodo e segna da sola la casella come Fatta.</small></div>' +
+      '<div class="field"><span>Servizi collegati ai rapportini</span><div class="svc-pick" id="f-svc">' + S.servizi.slice().sort((a, b) => ((rec.servizi || []).includes(b.id) - (rec.servizi || []).includes(a.id)) || (a.nome || '').localeCompare(b.nome || '', 'it')).map(x => '<label><input type="checkbox" value="' + esc(x.id) + '"' + ((rec.servizi || []).includes(x.id) ? ' checked' : '') + '> ' + esc(x.nome) + (x.codice ? ' <small>' + esc(x.codice) + '</small>' : '') + '</label>').join('') + '</div>' +
+      '<small class="hint">Quando registri un rapportino con uno di questi servizi, l\'app chiede il periodo e segna da sola la casella come Fatta, con il numero registrato.</small></div>' +
       '<label class="check"><input type="checkbox" id="f-prec"' + (rec.annoPrec ? ' checked' : '') + '> Si riferisce all\'anno precedente <small class="hint">(es. nel monitoraggio 2026 il bilancio 2025)</small></label>' +
       '<div class="field" style="max-width:200px"><label for="f-ordine">Posizione nella tabella</label><input id="f-ordine" inputmode="numeric" value="' + v('ordine') + '" placeholder="es. 3"><small class="hint">Le colonne vanno da 1 in su.</small></div>';
   } else if (kind === 'operatori') {
@@ -1490,7 +1494,7 @@ $('a-editor').addEventListener('submit', async e => {
   const data = kind === 'clienti'
     ? {nome, codice: $('f-codice').value.trim(), comune: $('f-comune').value.trim(), piva: $('f-piva').value.trim(), cf: $('f-cf').value.trim(), referente: $('f-referente').value.trim(), tariffa: parseOpt($('f-tariffa').value), tel: $('f-tel').value.trim(), email: $('f-email').value.trim(), note: $('f-note').value.trim()}
     : kind === 'operatori' ? {nome}
-    : kind === 'adempimenti' ? {nome, breve: $('f-breve').value.trim(), tipo: $('f-tipo').value, servizi: $('f-svc').value ? [$('f-svc').value] : [], annoPrec: $('f-prec').checked, ordine: parseInt($('f-ordine').value, 10) || (adList(true).length + 1)}
+    : kind === 'adempimenti' ? {nome, breve: $('f-breve').value.trim(), tipo: $('f-tipo').value, servizi: [...$('f-svc').querySelectorAll('input:checked')].map(i => i.value), annoPrec: $('f-prec').checked, ordine: parseInt($('f-ordine').value, 10) || (adList(true).length + 1)}
     : {nome, codice: $('f-codice').value.trim(), unita: $('f-unita').value, tariffa: $('f-unita').value === 'importo' ? null : parseOpt($('f-tariffa').value)};
   try {
     if (id) { if ($('f-attivo')) data.attivo = $('f-attivo').checked; await db.collection(kind).doc(id).update(data); }
@@ -1522,20 +1526,25 @@ S.adAnno = new Date().getFullYear(); S.adQ = ''; S.adOnly = ''; S.adTodo = false
 const AD_CONF = '_impostazioni';
 async function adSeed() {
   const conf = adById(AD_CONF);
-  if (S.adSeeded || !S.canWrite || !S.loaded.a || !S.loaded.s || S.adErr || (conf && conf.v >= 2)) return;
+  if (S.adSeeded || !S.canWrite || !S.loaded.a || !S.loaded.s || S.adErr || (conf && conf.v >= 3)) return;
   S.adSeeded = true;
   const svcU = S.servizi.find(x => (x.codice || '').toLowerCase() === 'uniemens') || S.servizi.find(x => /uniemens/i.test(x.nome || ''));
   try {
     if (!conf) {
       for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries())
         if (!adById(id)) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, servizi: id === 'a-uniemens' && svcU ? [svcU.id] : [], annoPrec: id === 'a-runts', creato: new Date().toISOString()});
-    } else {
+    } else if (!(conf.v >= 2)) {
       // aggiornamento: Uniemens mensile e collegato al suo servizio; bilancio RUNTS riferito all'anno precedente
       const u = adById('a-uniemens'), r = adById('a-runts');
       if (u) { const d = {}; if (u.tipo === 'trimestrale') d.tipo = 'mensile'; if (!(u.servizi || []).length && svcU) d.servizi = [svcU.id]; if (Object.keys(d).length) await db.collection('adempimenti').doc(u.id).update(d); }
       if (r && r.annoPrec === undefined) await db.collection('adempimenti').doc(r.id).update({annoPrec: true});
     }
-    await db.collection('adempimenti').doc(AD_CONF).set({elencoIniziale: true, v: 2, creato: (conf && conf.creato) || new Date().toISOString()});
+    // versione 3: CU collegate ai servizi CU; CU e Redditi riferiti all'anno precedente
+    const cuS = S.servizi.filter(x => /^cu(_|$)/i.test(x.codice || '')).map(x => x.id);
+    const cu = adById('a-cu') || (!conf ? {} : null), red = adById('a-redditi') || (!conf ? {} : null);
+    if (cu) await db.collection('adempimenti').doc('a-cu').update(Object.assign({annoPrec: true}, (cu.servizi || []).length ? {} : {servizi: cuS}));
+    if (red) await db.collection('adempimenti').doc('a-redditi').update({annoPrec: true});
+    await db.collection('adempimenti').doc(AD_CONF).set({elencoIniziale: true, v: 3, creato: (conf && conf.creato) || new Date().toISOString()});
   } catch (e) { S.adSeeded = false; }
 }
 function adPeriod(a) {
@@ -1758,7 +1767,7 @@ function renderRev() {
       : a.tipo === 'trimestrale' ? '<div class="rev-months" role="group" aria-label="Trimestri" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + [1, 2, 3, 4].map(q => '<button type="button" data-r="' + esc(r.id) + '" data-p="' + q + '" aria-pressed="' + st.ps.includes(q) + '">' + q + '° trim.</button>').join('') + '</div>' : '';
     const warn = a.tipo !== 'annuale' && !st.ps.length ? '<span class="warn">Scegli almeno un ' + (a.tipo === 'mensile' ? 'mese' : 'trimestre') + '</span>' : (Math.round(r.qta || 1) !== st.ps.length && a.tipo === 'mensile' ? '<span class="warn">Quantità ' + fmtPz(r.qta || 1) + ', mesi scelti ' + st.ps.length + '</span>' : '');
     return '<li><div class="who"><b>' + esc(c ? c.nome : 'Cliente eliminato') + '</b><small>' + fmtDate(r.data) + ' · ' + esc(a.nome) + ' · ' + fmtQty(r) + (r.operatore ? ' · ' + esc(r.operatore) : '') + '</small>' + (r.note ? '<small class="nt">“' + esc(r.note) + '”</small>' : '<small>nessuna nota</small>') + '</div>' +
-      '<div class="rev-per">' + per + '<div class="yr"><label>Anno <select data-y="' + esc(r.id) + '">' + [y0 - 1, y0, y0 + 1].map(v => '<option' + (v === y0 ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' + (st.from === 'nota' ? '<span>letto dalla nota</span>' : '<span>proposto dalla data</span>') + warn + '</div></div>' +
+      '<div class="rev-per">' + per + '<div class="yr"><label>Anno <select data-y="' + esc(r.id) + '">' + [y0 - 1, y0, y0 + 1].map(v => '<option value="' + v + '"' + (v === y0 ? ' selected' : '') + '>' + (a.tipo === 'annuale' && a.annoPrec ? 'rif. ' + (v - 1) + ' (monitoraggio ' + v + ')' : v) + '</option>').join('') + '</select></label>' + (st.from === 'nota' ? '<span>letto dalla nota</span>' : '<span>proposto dalla data</span>') + warn + '</div></div>' +
       '<div class="rev-btns"><button class="btn primary small" type="button" data-ok="' + esc(r.id) + '"' + (a.tipo !== 'annuale' && !st.ps.length ? ' disabled' : '') + '>Conferma</button><button class="btn ghost small" type="button" data-skip="' + esc(r.id) + '">Salta</button></div></li>';
   }).join('');
 }
