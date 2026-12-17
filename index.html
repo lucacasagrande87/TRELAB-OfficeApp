@@ -318,7 +318,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-tile .v b{color:var(--ink);font-weight:600}
 .ad-tile .bar2{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;display:flex}
 .ad-tile .bar2 i{display:block;height:100%}
-.ad-tile .bar2 .f{background:var(--done)}.ad-tile .bar2 .c{background:var(--due);opacity:.75}
+.ad-tile .bar2 .f{background:var(--done)}.ad-tile .bar2 .c{background:#38BDF8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ad-c[data-st="corso"]{color:#E0F2FE}}
+:root[data-theme="dark"] .ad-c[data-st="corso"]{color:#E0F2FE}
 .ad-legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.82rem;color:var(--muted);margin:4px 0 12px}
 .ad-legend span{display:inline-flex;align-items:center;gap:6px}
 .ad-legend .ad-c{width:16px;height:16px;cursor:default}
@@ -343,9 +345,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-menu .off{color:var(--danger);font-weight:500;font-size:.88rem}
 .ad-q{display:inline-flex;gap:3px}
 .ad-c{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--muted);background:var(--surface);color:var(--muted);font:600 .72rem/1 var(--f-num);display:inline-grid;place-items:center;cursor:pointer;padding:0}
-.ad-c[data-st="corso"]{border-color:var(--due);color:var(--due);background:linear-gradient(135deg,var(--due-soft) 50%,var(--surface) 50%)}
+.ad-c[data-st="corso"]{border-color:#0EA5E9;color:#075985;background:linear-gradient(135deg,#38BDF8 50%,var(--surface) 50%)}
 .ad-c[data-st="fatto"]{border-color:var(--done);background:var(--done);color:#fff}
-.ad-c[data-st="nd"]{border:1.5px dashed var(--muted);color:var(--muted);background:var(--surface-2);text-decoration:line-through}
+.ad-c[data-st="nd"]{border-color:#E11D2E;background:#E11D2E;color:#fff;text-decoration:line-through}
 .ad-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ad-t .ed{border:0;background:transparent;color:var(--accent);font-weight:600;padding:4px 6px;border-radius:6px}
 .ad-t .ed:hover{background:var(--accent-soft)}
