@@ -364,6 +364,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-menu .ad-c{width:18px;height:18px;cursor:inherit}
 .ad-modal{position:fixed;inset:0;background:rgba(8,16,20,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
 .ad-modal .card{width:100%;max-width:560px;max-height:100%;overflow:auto}
+.ad-modal .ad-rev-card{max-width:920px}
+.ad-check{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.92rem}
+.ad-check .grow{flex:1 1 240px}
+.rev-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.rev-head h2{margin:0 0 4px}.rev-acts{display:flex;gap:8px}
+.rev-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rev-list li{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(250px,1.4fr) auto;gap:10px 14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.rev-list .who b{display:block}.rev-list .who small{display:block;color:var(--muted)}
+.rev-list .who .nt{color:var(--ink);font-style:italic}
+.rev-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.rev-months button{border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 0;font-size:.76rem;font-weight:600;color:var(--muted)}
+.rev-months button[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:#fff}
+.rev-per{display:flex;flex-direction:column;gap:6px}.rev-per .yr{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted)}
+.rev-per select{width:auto}
+.rev-btns{display:flex;flex-direction:column;gap:6px}
+.rev-list .warn{color:var(--danger);font-size:.78rem}
+@media (max-width:720px){.rev-list li{grid-template-columns:minmax(0,1fr)}.rev-btns{flex-direction:row}}
 .ad-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
 .ad-checks label{display:flex;gap:8px;align-items:center;font-size:.92rem}
 .ad-checks small{color:var(--muted)}
@@ -500,6 +517,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <span class="grow"></span>
         <button class="btn primary needs-write" type="button" id="ad-add">+ Aggiungi cliente</button>
       </div>
+      <div class="ad-check" id="ad-check" hidden></div>
       <div class="ad-sum" id="ad-sum"></div>
       <div class="ad-legend" aria-hidden="true"><span><i class="ad-c" data-st=""></i>Da fare</span><span><i class="ad-c" data-st="corso"></i>In corso</span><span><i class="ad-c" data-st="fatto"></i>Fatto</span><span><i class="ad-c" data-st="nd"></i>Non dovuto</span><span><i class="ad-on" style="width:16px;height:16px;font-size:.7rem;display:inline-grid;place-items:center;opacity:.8">+</i>Non attivo: clicca per attivarlo</span><span class="hint">Clicca una casella per cambiarne lo stato.</span></div>
       <div id="ad-body"></div>
@@ -563,6 +581,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </form>
 </div>
 <div id="ad-menu" class="ad-menu" role="menu" hidden></div>
+<div id="ad-rev" class="ad-modal" hidden>
+  <div class="card ad-rev-card" role="dialog" aria-modal="true" aria-labelledby="rev-title">
+    <div class="rev-head"><div><h2 id="rev-title">Assegna il periodo ai rapportini già registrati</h2>
+      <p class="hint" id="rev-sub"></p></div>
+      <div class="rev-acts"><button class="btn primary" type="button" id="rev-all">Conferma tutti</button><button class="btn ghost" type="button" id="rev-close">Chiudi</button></div></div>
+    <ul class="rev-list" id="rev-list"></ul>
+  </div>
+</div>
 <div id="modal" hidden>
   <form class="card form" id="m-form" autocomplete="off" novalidate>
     <h2>Modifica rapportino</h2>
@@ -932,11 +958,12 @@ function rifHint() { const a = svcAdem(S.formService); if (!a) return;
   $('n-rif-hint').textContent = 'Registrando, nel monitoraggio Adempimenti ' + $('n-rif-y').value + ' la casella diventa "Fatto"' + (a.annoPrec ? ' (riferito al ' + (Number($('n-rif-y').value) - 1) + ')' : '') + '.'; }
 $('n-rif-y').addEventListener('change', rifHint);
 $('n-data').addEventListener('change', () => { if (!$('n-rif-box').hidden) setupRif(); });
-function rifLabel(rif) { if (!rif) return ''; const y = rif.slice(0, 4), p = rif.slice(5);
+function rifLabel(rif) { if (!rif) return ''; if (rif.includes(',')) return rif.split(',').map(rifLabel).join(' + '); const y = rif.slice(0, 4), p = rif.slice(5);
   return p[0] === 'M' ? MESI_AD[Number(p.slice(1)) - 1] + ' ' + y : p[0] === 'T' ? p.slice(1) + '° trim. ' + y : y; }
 // segna come "Fatto" le caselle dei rapportini appena registrati (righe raggruppate per scheda cliente/anno)
 async function adMarkDone(cid, lines) {
   const byDoc = {};
+  lines = lines.flatMap(l => l.rif.split(',').map(r => ({aid: l.aid, rif: r})));
   for (const l of lines) { const y = Number(l.rif.slice(0, 4)), p = l.rif.slice(5), id = monId(y, cid);
     (byDoc[id] = byDoc[id] || {y, items: []}).items.push({aid: l.aid, key: p ? l.aid + '_' + p : l.aid}); }
   for (const [id, g] of Object.entries(byDoc)) {
@@ -1529,6 +1556,11 @@ function renderAdem() {
   if (S.adOnly && !adById(S.adOnly)) S.adOnly = ''; $('ad-only').value = S.adOnly;
   if (S.adErr) { $('ad-sum').innerHTML = ''; body.innerHTML = '<div class="card ad-empty"><b>Sezione non ancora abilitata nell\'archivio online.</b><span>Va aggiornata una regola di sicurezza in Firebase: chiedi a chi amministra l\'app.</span></div>'; return; }
   if (!S.loaded.a || !S.loaded.m || !S.loaded.c) { body.innerHTML = '<p class="hint">Caricamento…</p>'; return; }
+  const pend = adPending(), chk = $('ad-check');
+  chk.hidden = !pend.length || !S.canWrite;
+  if (pend.length) { const nm = [...new Set(pend.map(x => x.a.nome))].join(', ');
+    chk.innerHTML = '<span class="grow"><b>' + plural(pend.length, 'rapportino', 'rapportini') + ' ' + esc(nm) + '</b> ' + (pend.length > 1 ? 'registrati' : 'registrato') + ' senza periodo di riferimento.</span><button class="btn primary small" type="button" data-act="rev">Controlla e assegna</button>'; }
+  renderRev();
   const cols = S.adOnly ? all.filter(a => a.id === S.adOnly) : all, rows = adRows();
   // riquadri di riepilogo: uno per adempimento, cliccabile per filtrare
   $('ad-sum').innerHTML = all.map(a => { const t = adCount(rows, a), tot = t.fatto + t.corso + t.da;
@@ -1666,6 +1698,76 @@ $('adm-del').addEventListener('click', async () => {
   if (!S.adModal.delArm) { S.adModal.delArm = true; $('adm-del').textContent = 'Conferma: togli dal ' + S.adAnno; return; }
   try { await db.collection('monitoraggio').doc(S.adModal.mid).delete(); toast('Cliente tolto dal monitoraggio ' + S.adAnno); closeAdModal(); }
   catch (err) { showErr('adm-err', writeError(err)); }
+});
+
+/* ---------- controllo dei rapportini registrati prima del collegamento ---------- */
+function adPending() {
+  if (S.adErr || !S.loaded.a || !S.loaded.r) return [];
+  const per = adList(true).filter(a => (a.servizi || []).length);
+  return S.rapportini.filter(r => r.riferimento == null).map(r => ({r, a: per.find(a => a.servizi.includes(r.servizioId))})).filter(x => x.a)
+    .sort((x, y) => (x.r.data || '').localeCompare(y.r.data || '') || (((cById(x.r.clienteId) || {}).nome || '')).localeCompare(((cById(y.r.clienteId) || {}).nome || ''), 'it'));
+}
+// proposta: mesi scritti nella nota (es. "Luglio - Agosto", "Novembre 2026"), altrimenti i mesi prima della data
+function rifGuess(r, a) {
+  const d = new Date((r.data || todayStr()) + 'T12:00'), n = (r.note || '').toLowerCase(), yN = (n.match(/\b(20\d\d)\b/) || [])[1];
+  const n2 = n.replace(/\b(\d{1,2})\s*\/\s*(20\d\d)\b/g, (m0, mm) => ' ' + (MESI_AD[Number(mm) - 1] || '') + ' ');
+  if (a.tipo === 'mensile') {
+    let ms = MESI_AD.map((m, i) => [n2.search(new RegExp('\\b' + m.slice(0, 3) + '[a-z]*\\b')), i + 1]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    let y = Number(yN) || d.getFullYear();
+    if (ms.length) { if (!yN && ms[0] > d.getMonth() + 1) y--; return {y, ps: ms, from: 'nota'}; }
+    const q = Math.max(1, Math.min(12, Math.round(r.qta || 1))); ms = []; let m = d.getMonth(); y = d.getFullYear();
+    for (let i = 0; i < q; i++) { m--; if (m < 0) { m = 11; y--; } ms.unshift(m + 1); }
+    if (ms[0] > ms[ms.length - 1]) ms = ms.filter(x => x <= ms[ms.length - 1]);
+    return {y, ps: ms, from: 'data'};
+  }
+  if (a.tipo === 'trimestrale') { let q = Math.floor(d.getMonth() / 3) - 1, y = d.getFullYear(); if (q < 0) { q = 3; y--; } return {y, ps: [q + 1], from: 'data'}; }
+  return {y: d.getFullYear(), ps: [], from: 'data'};
+}
+S.rev = {};
+function openRev() { S.rev = {}; $('ad-rev').hidden = false; renderRev(); $('rev-close').focus(); }
+function closeRev() { $('ad-rev').hidden = true; S.rev = {}; renderAdem(); }
+function renderRev() {
+  if ($('ad-rev').hidden) return;
+  const list = adPending();
+  $('rev-sub').textContent = list.length ? plural(list.length, 'rapportino', 'rapportini') + ' da controllare. Il periodo è proposto leggendo la nota (o la data): correggilo se serve, poi Conferma. "Salta" lo toglie dall\'elenco senza segnare nulla.' : 'Tutti i rapportini hanno il loro periodo. Puoi chiudere.';
+  $('rev-all').hidden = !list.length;
+  $('rev-list').innerHTML = list.map(({r, a}) => {
+    const st = S.rev[r.id] || (S.rev[r.id] = rifGuess(r, a)), c = cById(r.clienteId), y0 = st.y;
+    const per = a.tipo === 'mensile' ? '<div class="rev-months" role="group" aria-label="Mesi">' + MESI_AD.map((m, i) => '<button type="button" data-r="' + esc(r.id) + '" data-p="' + (i + 1) + '" aria-pressed="' + st.ps.includes(i + 1) + '" title="' + m + '">' + m.slice(0, 3) + '</button>').join('') + '</div>'
+      : a.tipo === 'trimestrale' ? '<div class="rev-months" role="group" aria-label="Trimestri" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + [1, 2, 3, 4].map(q => '<button type="button" data-r="' + esc(r.id) + '" data-p="' + q + '" aria-pressed="' + st.ps.includes(q) + '">' + q + '° trim.</button>').join('') + '</div>' : '';
+    const warn = a.tipo !== 'annuale' && !st.ps.length ? '<span class="warn">Scegli almeno un ' + (a.tipo === 'mensile' ? 'mese' : 'trimestre') + '</span>' : (Math.round(r.qta || 1) !== st.ps.length && a.tipo === 'mensile' ? '<span class="warn">Quantità ' + fmtPz(r.qta || 1) + ', mesi scelti ' + st.ps.length + '</span>' : '');
+    return '<li><div class="who"><b>' + esc(c ? c.nome : 'Cliente eliminato') + '</b><small>' + fmtDate(r.data) + ' · ' + esc(a.nome) + ' · ' + fmtQty(r) + (r.operatore ? ' · ' + esc(r.operatore) : '') + '</small>' + (r.note ? '<small class="nt">“' + esc(r.note) + '”</small>' : '<small>nessuna nota</small>') + '</div>' +
+      '<div class="rev-per">' + per + '<div class="yr"><label>Anno <select data-y="' + esc(r.id) + '">' + [y0 - 1, y0, y0 + 1].map(v => '<option' + (v === y0 ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' + (st.from === 'nota' ? '<span>letto dalla nota</span>' : '<span>proposto dalla data</span>') + warn + '</div></div>' +
+      '<div class="rev-btns"><button class="btn primary small" type="button" data-ok="' + esc(r.id) + '"' + (a.tipo !== 'annuale' && !st.ps.length ? ' disabled' : '') + '>Conferma</button><button class="btn ghost small" type="button" data-skip="' + esc(r.id) + '">Salta</button></div></li>';
+  }).join('');
+}
+async function revConfirm(id) {
+  const x = adPending().find(z => z.r.id === id); if (!x) return; const st = S.rev[id] || rifGuess(x.r, x.a);
+  const rif = x.a.tipo === 'mensile' ? st.ps.slice().sort((a, b) => a - b).map(m => st.y + '-M' + m).join(',') : x.a.tipo === 'trimestrale' ? st.ps.slice().sort().map(q => st.y + '-T' + q).join(',') : String(st.y);
+  if (!rif) return;
+  await db.collection('rapportini').doc(id).update({riferimento: rif, adempimentoId: x.a.id});
+  await adMarkDone(x.r.clienteId, [{aid: x.a.id, rif}]);
+}
+$('ad-check').addEventListener('click', e => { if (e.target.closest('[data-act="rev"]')) openRev(); });
+$('rev-close').addEventListener('click', closeRev);
+$('ad-rev').addEventListener('mousedown', e => { if (e.target === $('ad-rev')) closeRev(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ad-rev').hidden) closeRev(); });
+$('rev-list').addEventListener('change', e => { const sel = e.target.closest('select[data-y]'); if (sel && S.rev[sel.dataset.y]) S.rev[sel.dataset.y].y = Number(sel.value); });
+$('rev-list').addEventListener('click', async e => {
+  const m = e.target.closest('button[data-p]');
+  if (m) { const st = S.rev[m.dataset.r], v = Number(m.dataset.p); st.ps = st.ps.includes(v) ? st.ps.filter(z => z !== v) : st.ps.concat(v); renderRev(); const f = $('rev-list').querySelector('button[data-r="' + CSS.escape(m.dataset.r) + '"][data-p="' + v + '"]'); if (f) f.focus(); return; }
+  const ok = e.target.closest('button[data-ok]'), sk = e.target.closest('button[data-skip]');
+  if (!ok && !sk) return;
+  const b = ok || sk; b.disabled = true;
+  try { if (ok) { await revConfirm(ok.dataset.ok); toast('Periodo assegnato e casella segnata come Fatto'); } else { await db.collection('rapportini').doc(sk.dataset.skip).update({riferimento: '-'}); toast('Rapportino saltato'); } }
+  catch (err) { toast(writeError(err), true); b.disabled = false; }
+  renderRev();
+});
+$('rev-all').addEventListener('click', async () => {
+  const list = adPending().filter(x => x.a.tipo === 'annuale' || (S.rev[x.r.id] || {ps: []}).ps.length); const b = $('rev-all'); b.disabled = true; let n = 0;
+  try { for (const x of list) { await revConfirm(x.r.id); n++; } toast(plural(n, 'rapportino sistemato', 'rapportini sistemati')); }
+  catch (err) { toast(writeError(err), true); }
+  b.disabled = false; renderRev();
 });
 
 /* ---------- GRAFICI (SVG disegnato a mano, nessuna libreria: funziona anche senza internet) ---------- */
