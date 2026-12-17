@@ -344,6 +344,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 .ad-menu .off{color:var(--danger);font-weight:500;font-size:.88rem}
 .ad-q{display:inline-flex;gap:3px}
+.ad-q.ad-m{display:inline-grid;grid-template-columns:repeat(6,22px);gap:3px}
+.ad-m .ad-c{width:22px;height:22px;font-size:.66rem;border-radius:5px}
+.rp{font-weight:500;color:var(--muted);font-size:.72rem;white-space:nowrap}
+.rif-row{display:flex;gap:8px;flex-wrap:wrap}.rif-row select{width:auto;min-width:0}
+#n-rif-box{border-left:3px solid var(--accent);padding-left:10px}
 .ad-c{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--muted);background:var(--surface);color:var(--muted);font:600 .72rem/1 var(--f-num);display:inline-grid;place-items:center;cursor:pointer;padding:0}
 .ad-c[data-st="corso"]{border-color:#0EA5E9;color:#075985;background:linear-gradient(135deg,#38BDF8 50%,var(--surface) 50%)}
 .ad-c[data-st="fatto"]{border-color:var(--done);background:var(--done);color:#fff}
@@ -413,6 +418,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
               <ul id="n-slist" class="combo-list" role="listbox" hidden></ul>
             </div>
             <div id="n-servizi" class="chips" role="radiogroup" aria-labelledby="lbl-serv"></div></div>
+          <div class="field" id="n-rif-box" hidden><span id="lbl-rif">Periodo di riferimento</span>
+            <div class="rif-row"><select id="n-rif-p" aria-labelledby="lbl-rif"></select><select id="n-rif-y" aria-label="Anno di riferimento"></select></div>
+            <small class="hint" id="n-rif-hint"></small></div>
           <div class="row2">
             <div class="field">
               <span>Quantità</span>
@@ -780,7 +788,7 @@ function pickService(id) {
   if (u === 'numero' && !Number(s.tariffa)) u = 'importo'; // a unità senza prezzo: si scrive l'importo
   setUnit(u);
   if (u === 'numero' && !$('n-qta').value.trim()) $('n-qta').value = '1';
-  renderSCombo(false);
+  renderSCombo(false); setupRif();
   $('n-serv').value = s.nome + (s.codice ? ' (' + s.codice + ')' : '');
   renderChips(); updateCalc(); $('n-qta').focus(); $('n-qta').select();
 }
@@ -891,7 +899,11 @@ function readPending() {
   if (!s) return {err: 'Scegli un servizio.'};
   if (isNaN(q)) return {err: S.unit === 'ore' ? 'Inserisci le ore lavorate (es. 1,5).' : S.unit === 'numero' ? 'Inserisci il numero di unità (es. 1).' : 'Inserisci l\'importo (es. 120).'};
   if (S.unit === 'numero' && !rate(null, s, 'numero')) return {err: 'Questo servizio non ha un prezzo di listino: scegli "Importo €" e scrivi l\'importo.'};
-  return {line: {sid: s.id, unit: S.unit, q: round2(q), note}};
+  const a = svcAdem(s.id), line = {sid: s.id, unit: S.unit, q: round2(q), note};
+  if (a) { const y = $('n-rif-y').value, pv = $('n-rif-p').value; line.aid = a.id;
+    line.rif = y + (a.tipo === 'mensile' ? '-M' + pv : a.tipo === 'trimestrale' ? '-T' + pv : '');
+    if (S.lines.some(l => l.sid === s.id && l.rif === line.rif)) return {err: 'Hai già aggiunto ' + s.nome + ' per ' + rifLabel(line.rif) + '.'}; }
+  return {line};
 }
 // importi della riga, calcolati con il cliente scelto (a ore la tariffa del cliente prevale)
 function lineCalc(l, c) {
@@ -901,7 +913,39 @@ function lineCalc(l, c) {
   else o.importo = l.q;
   return o;
 }
-function clearServiceInputs() { $('n-qta').value = ''; $('n-note').value = ''; S.formService = null; $('n-serv').value = ''; $('n-serv').classList.remove('picked'); renderChips(); updateCalc(); }
+function clearServiceInputs() { $('n-qta').value = ''; $('n-note').value = ''; S.formService = null; $('n-serv').value = ''; $('n-serv').classList.remove('picked'); renderChips(); updateCalc(); setupRif(); }
+// servizio collegato a un adempimento del monitoraggio: si chiede il periodo e alla registrazione si segna la casella
+function svcAdem(sid) { return sid && !S.adErr ? adList(false).find(a => (a.servizi || []).includes(sid)) : null; }
+function setupRif() {
+  const a = svcAdem(S.formService), box = $('n-rif-box'); box.hidden = !a; if (!a) return;
+  const d = new Date(($('n-data').value || todayStr()) + 'T12:00'); let y = d.getFullYear(), per = '';
+  if (a.tipo === 'mensile') { let m = d.getMonth() - 1; if (m < 0) { m = 11; y--; } per = String(m + 1); // di solito si invia il mese precedente
+    $('n-rif-p').innerHTML = MESI_AD.map((x, i) => '<option value="' + (i + 1) + '">' + x[0].toUpperCase() + x.slice(1) + '</option>').join(''); }
+  else if (a.tipo === 'trimestrale') { let q = Math.floor(d.getMonth() / 3) - 1; if (q < 0) { q = 3; y--; } per = String(q + 1);
+    $('n-rif-p').innerHTML = [1, 2, 3, 4].map(q => '<option value="' + q + '">' + q + '° trimestre</option>').join(''); }
+  $('n-rif-p').hidden = a.tipo !== 'mensile' && a.tipo !== 'trimestrale'; $('n-rif-p').value = per;
+  $('n-rif-y').innerHTML = [y - 2, y - 1, y, y + 1].map(v => '<option>' + v + '</option>').join(''); $('n-rif-y').value = String(y);
+  $('lbl-rif').textContent = (a.tipo === 'mensile' ? 'Mese di riferimento' : a.tipo === 'trimestrale' ? 'Trimestre di riferimento' : 'Anno del monitoraggio') + ' · ' + a.nome;
+  rifHint();
+}
+function rifHint() { const a = svcAdem(S.formService); if (!a) return;
+  $('n-rif-hint').textContent = 'Registrando, nel monitoraggio Adempimenti ' + $('n-rif-y').value + ' la casella diventa "Fatto"' + (a.annoPrec ? ' (riferito al ' + (Number($('n-rif-y').value) - 1) + ')' : '') + '.'; }
+$('n-rif-y').addEventListener('change', rifHint);
+$('n-data').addEventListener('change', () => { if (!$('n-rif-box').hidden) setupRif(); });
+function rifLabel(rif) { if (!rif) return ''; const y = rif.slice(0, 4), p = rif.slice(5);
+  return p[0] === 'M' ? MESI_AD[Number(p.slice(1)) - 1] + ' ' + y : p[0] === 'T' ? p.slice(1) + '° trim. ' + y : y; }
+// segna come "Fatto" le caselle dei rapportini appena registrati (righe raggruppate per scheda cliente/anno)
+async function adMarkDone(cid, lines) {
+  const byDoc = {};
+  for (const l of lines) { const y = Number(l.rif.slice(0, 4)), p = l.rif.slice(5), id = monId(y, cid);
+    (byDoc[id] = byDoc[id] || {y, items: []}).items.push({aid: l.aid, key: p ? l.aid + '_' + p : l.aid}); }
+  for (const [id, g] of Object.entries(byDoc)) {
+    const m = S.monitoraggio.find(x => x.id === id), attivi = new Set(m ? m.attivi || [] : []), stati = Object.assign({}, m ? m.stati || {} : {});
+    g.items.forEach(it => { attivi.add(it.aid); stati[it.key] = 'fatto'; });
+    if (m) await db.collection('monitoraggio').doc(id).update({attivi: [...attivi], stati, aggiornato: new Date().toISOString()});
+    else await db.collection('monitoraggio').doc(id).set({anno: g.y, clienteId: cid, attivi: [...attivi], stati, note: '', creato: new Date().toISOString()});
+  }
+}
 function focusService() { const first = $('n-servizi').querySelector('.chip'); if (!$('n-sbox').hidden) quietFocusServ(); else if (first) first.focus(); }
 function renderLines() {
   const box = $('n-lines'), c = cById(S.formClient);
@@ -914,7 +958,7 @@ function renderLines() {
     if (k.importo == null) noImp = true; else tot += k.importo;
     const q = l.unit === 'importo' ? eurFmt.format(l.q) : (l.unit === 'ore' ? fmtH(l.q) : fmtPz(l.q)) + (c && k.importo != null ? ' = ' + eurFmt.format(k.importo) : '');
     return '<li><span class="nm">' + esc(s.nome) + '</span><span class="q">' + q + '</span><button type="button" class="rm" data-i="' + i + '" aria-label="Togli ' + esc(s.nome) + '" title="Togli dall\'elenco">×</button>' +
-      ((s.codice || l.note) ? '<span class="sub">' + esc([s.codice, l.note].filter(Boolean).join(' · ')) + '</span>' : '') + '</li>';
+      ((s.codice || l.note || l.rif) ? '<span class="sub">' + esc([s.codice, l.rif ? 'rif. ' + rifLabel(l.rif) : '', l.note].filter(Boolean).join(' · ')) + '</span>' : '') + '</li>';
   }).join('');
   $('n-lines-tot').textContent = c ? 'Totale ' + eurFmt.format(round2(tot)) + (noImp ? ' + voci senza importo' : '') : '';
 }
@@ -946,13 +990,16 @@ $('f-new').addEventListener('submit', async e => {
   const docs = lines.map((l, i) => {
     const s = sById(l.sid);
     return Object.assign({data, clienteId: c.id, servizioId: s.id, servizioNome: s.nome, servizioCodice: s.codice || '', operatoreId: op ? op.id : null, operatore: op ? op.nome : '', unita: l.unit},
-      lineCalc(l, c), {note: l.note, gruppoId: gruppo, stato: 'da_fatturare', fatturaNum: null, fatturaAnno: null, fatturaData: null, autore: S.meId, creato: new Date(t0 + i).toISOString()});
+      lineCalc(l, c), {note: l.note, riferimento: l.rif || null, adempimentoId: l.aid || null, gruppoId: gruppo, stato: 'da_fatturare', fatturaNum: null, fatturaAnno: null, fatturaData: null, autore: S.meId, creato: new Date(t0 + i).toISOString()});
   });
   const btn = $('n-save'); btn.disabled = true; let saved = 0;
   try {
     for (const d of docs) { await db.collection('rapportini').doc().set(d); saved++; }
-    if (docs.length === 1) { const d = docs[0]; toast('Registrato: ' + c.nome + ' · ' + d.servizioNome + ' · ' + (d.unita === 'importo' ? eurFmt.format(d.importo) : fmtQty(d) + (d.importo != null ? ' = ' + eurFmt.format(d.importo) : ''))); }
-    else toast('Registrato: ' + c.nome + ' · ' + plural(docs.length, 'servizio', 'servizi') + ' · ' + eurFmt.format(round2(docs.reduce((a, d) => a + (d.importo || 0), 0))));
+    const rl = lines.filter(l => l.rif); let adOk = '';
+    if (rl.length) { try { await adMarkDone(c.id, rl); adOk = ' · ' + rl.map(l => (adLbl(adById(l.aid) || {}) || 'adempimento') + ' ' + rifLabel(l.rif)).join(', ') + (rl.length > 1 ? ' segnati' : ' segnato') + ' come Fatto'; }
+      catch (err2) { adOk = ' · ATTENZIONE: casella Adempimenti non aggiornata'; } }
+    if (docs.length === 1) { const d = docs[0]; toast('Registrato: ' + c.nome + ' · ' + d.servizioNome + ' · ' + (d.unita === 'importo' ? eurFmt.format(d.importo) : fmtQty(d) + (d.importo != null ? ' = ' + eurFmt.format(d.importo) : '')) + adOk); }
+    else toast('Registrato: ' + c.nome + ' · ' + plural(docs.length, 'servizio', 'servizi') + ' · ' + eurFmt.format(round2(docs.reduce((a, d) => a + (d.importo || 0), 0))) + adOk);
     S.lines = []; resetNewForm();
   } catch (err) {
     // tiene in elenco solo le righe non salvate, così si può riprovare senza doppioni
@@ -1323,7 +1370,7 @@ function renderAnagList() {
   }
   ul.innerHTML = list.map(x => {
     const cur = S.editing && S.editing.kind === kind && S.editing.id === x.id;
-    const sub = kind === 'clienti' ? [x.codice, x.comune].filter(Boolean).join(' · ') : kind === 'servizi' ? svcSub(x) : kind === 'adempimenti' ? (x.tipo === 'trimestrale' ? 'trimestrale' : 'annuale') + (x.breve && x.breve !== x.nome ? ' · colonna "' + x.breve + '"' : '') : '';
+    const sub = kind === 'clienti' ? [x.codice, x.comune].filter(Boolean).join(' · ') : kind === 'servizi' ? svcSub(x) : kind === 'adempimenti' ? adTipoTxt(x.tipo) + ((x.servizi || []).length ? ' · collegato ai rapportini' : '') + (x.breve && x.breve !== x.nome ? ' · colonna "' + x.breve + '"' : '') : '';
     return '<li><button type="button" data-id="' + esc(x.id) + '" aria-current="' + !!cur + '" class="' + (x.attivo === false ? 'off' : '') + '"><span><span class="nm">' + esc(x.nome) + '</span><span class="sub">' + esc(sub) + '</span></span>' + (x.attivo === false ? '<span class="tag">disattivato</span>' : '') + '</button></li>';
   }).join('');
 }
@@ -1363,10 +1410,13 @@ function renderEditor() {
       '<div class="field"><label for="f-email">Email</label><input id="f-email" value="' + v('email') + '"></div></div>' +
       '<div class="field"><label for="f-note">Note</label><textarea id="f-note" rows="3">' + v('note') + '</textarea></div>';
   } else if (kind === 'adempimenti') {
-    const tp = rec.tipo === 'trimestrale' ? 'trimestrale' : 'annuale';
+    const tp = rec.tipo === 'trimestrale' || rec.tipo === 'mensile' ? rec.tipo : 'annuale', ls = (rec.servizi || [])[0] || '';
     h += '<div class="field"><label for="f-nome">Nome dell\'adempimento *</label><input id="f-nome" value="' + v('nome') + '" placeholder="es. Dichiarazione annuale IVA"></div>' +
       '<div class="row2"><div class="field"><label for="f-breve">Etichetta breve della colonna</label><input id="f-breve" maxlength="16" value="' + v('breve') + '" placeholder="es. Dich. IVA"><small class="hint">Se vuota si usa il nome.</small></div>' +
-      '<div class="field"><label for="f-tipo">Periodicità</label><select id="f-tipo"><option value="annuale"' + (tp === 'annuale' ? ' selected' : '') + '>Annuale (una casella)</option><option value="trimestrale"' + (tp === 'trimestrale' ? ' selected' : '') + '>Trimestrale (4 caselle)</option></select></div></div>' +
+      '<div class="field"><label for="f-tipo">Periodicità</label><select id="f-tipo"><option value="annuale"' + (tp === 'annuale' ? ' selected' : '') + '>Annuale (una casella)</option><option value="trimestrale"' + (tp === 'trimestrale' ? ' selected' : '') + '>Trimestrale (4 caselle)</option><option value="mensile"' + (tp === 'mensile' ? ' selected' : '') + '>Mensile (12 caselle)</option></select></div></div>' +
+      '<div class="field"><label for="f-svc">Servizio collegato ai rapportini</label><select id="f-svc"><option value="">Nessuno</option>' + S.servizi.slice().sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'it')).map(x => '<option value="' + esc(x.id) + '"' + (x.id === ls ? ' selected' : '') + '>' + esc(x.nome + (x.codice ? ' (' + x.codice + ')' : '')) + '</option>').join('') + '</select>' +
+      '<small class="hint">Quando registri un rapportino con questo servizio, l\'app chiede il periodo e segna da sola la casella come Fatta.</small></div>' +
+      '<label class="check"><input type="checkbox" id="f-prec"' + (rec.annoPrec ? ' checked' : '') + '> Si riferisce all\'anno precedente <small class="hint">(es. nel monitoraggio 2026 il bilancio 2025)</small></label>' +
       '<div class="field" style="max-width:200px"><label for="f-ordine">Posizione nella tabella</label><input id="f-ordine" inputmode="numeric" value="' + v('ordine') + '" placeholder="es. 3"><small class="hint">Le colonne vanno da 1 in su.</small></div>';
   } else if (kind === 'operatori') {
     h += '<div class="field"><label for="f-nome">Nome *</label><input id="f-nome" value="' + v('nome') + '" placeholder="es. Elisa"><small class="hint">Compare nel menu "Operatore" dell\'inserimento.</small></div>';
@@ -1404,7 +1454,7 @@ $('a-editor').addEventListener('submit', async e => {
   const data = kind === 'clienti'
     ? {nome, codice: $('f-codice').value.trim(), comune: $('f-comune').value.trim(), piva: $('f-piva').value.trim(), cf: $('f-cf').value.trim(), referente: $('f-referente').value.trim(), tariffa: parseOpt($('f-tariffa').value), tel: $('f-tel').value.trim(), email: $('f-email').value.trim(), note: $('f-note').value.trim()}
     : kind === 'operatori' ? {nome}
-    : kind === 'adempimenti' ? {nome, breve: $('f-breve').value.trim(), tipo: $('f-tipo').value, ordine: parseInt($('f-ordine').value, 10) || (adList(true).length + 1)}
+    : kind === 'adempimenti' ? {nome, breve: $('f-breve').value.trim(), tipo: $('f-tipo').value, servizi: $('f-svc').value ? [$('f-svc').value] : [], annoPrec: $('f-prec').checked, ordine: parseInt($('f-ordine').value, 10) || (adList(true).length + 1)}
     : {nome, codice: $('f-codice').value.trim(), unita: $('f-unita').value, tariffa: $('f-unita').value === 'importo' ? null : parseOpt($('f-tariffa').value)};
   try {
     if (id) { if ($('f-attivo')) data.attivo = $('f-attivo').checked; await db.collection(kind).doc(id).update(data); }
@@ -1420,11 +1470,14 @@ const AD_DEFAULT = [
   ['a-contabilita', 'Contabilità', 'Contabilità', 'trimestrale'], ['a-redditi', 'Modello Redditi e IRAP', 'Redditi/IRAP', 'annuale'],
   ['a-iva', 'Dichiarazione annuale IVA', 'Dich. IVA', 'annuale'], ['a-lipe', 'Liquidazioni periodiche IVA', 'Liq. IVA', 'trimestrale'],
   ['a-cu', 'CU', 'CU', 'annuale'], ['a-770', 'Modello 770', '770', 'annuale'], ['a-ras', 'Gestione RAS', 'RAS', 'annuale'],
-  ['a-uniemens', 'Uniemens', 'Uniemens', 'trimestrale'], ['a-runts', 'Deposito bilancio RUNTS', 'Bil. RUNTS', 'annuale']];
+  ['a-uniemens', 'Uniemens', 'Uniemens', 'mensile'], ['a-runts', 'Deposito bilancio RUNTS', 'Bil. RUNTS', 'annuale']];
 const AD_ST = [['', 'Da fare', '○'], ['corso', 'In corso', '◐'], ['fatto', 'Fatto', '✓'], ['nd', 'Non dovuto', '–']];
 const adById = id => S.adempimenti.find(a => a.id === id);
 function adList(all) { return S.adempimenti.filter(a => a.id !== '_impostazioni' && (all || a.attivo !== false)).slice().sort((a, b) => (a.ordine || 99) - (b.ordine || 99) || (a.nome || '').localeCompare(b.nome || '', 'it')); }
-const adKeys = a => a.tipo === 'trimestrale' ? [1, 2, 3, 4].map(q => a.id + '_T' + q) : [a.id];
+const adKeys = a => a.tipo === 'trimestrale' ? [1, 2, 3, 4].map(q => a.id + '_T' + q) : a.tipo === 'mensile' ? MESI_AD.map((x, i) => a.id + '_M' + (i + 1)) : [a.id];
+const MESI_AD = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const adTipoTxt = t => t === 'trimestrale' ? 'trimestrale' : t === 'mensile' ? 'mensile' : 'annuale';
+const adSub = (a, anno) => a.tipo === 'trimestrale' ? 'trimestri' : a.tipo === 'mensile' ? 'mesi' : a.annoPrec ? 'rif. ' + (anno - 1) : '';
 const adLbl = a => a.breve || a.nome;
 const monId = (anno, cid) => 'm' + anno + '_' + String(cid).replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
 S.adAnno = new Date().getFullYear(); S.adQ = ''; S.adOnly = ''; S.adTodo = false; S.adSeeded = false; S.adMenu = null; S.adModal = null;
@@ -1432,12 +1485,21 @@ S.adAnno = new Date().getFullYear(); S.adQ = ''; S.adOnly = ''; S.adTodo = false
 // Il segnaposto "_impostazioni" ricorda che l'elenco è stato creato (così un adempimento eliminato non ricompare).
 const AD_CONF = '_impostazioni';
 async function adSeed() {
-  if (S.adSeeded || !S.canWrite || !S.loaded.a || S.adErr || S.adempimenti.some(a => a.id === AD_CONF)) return;
+  const conf = adById(AD_CONF);
+  if (S.adSeeded || !S.canWrite || !S.loaded.a || !S.loaded.s || S.adErr || (conf && conf.v >= 2)) return;
   S.adSeeded = true;
+  const svcU = S.servizi.find(x => (x.codice || '').toLowerCase() === 'uniemens') || S.servizi.find(x => /uniemens/i.test(x.nome || ''));
   try {
-    for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries())
-      if (!adById(id)) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, creato: new Date().toISOString()});
-    await db.collection('adempimenti').doc(AD_CONF).set({elencoIniziale: true, creato: new Date().toISOString()});
+    if (!conf) {
+      for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries())
+        if (!adById(id)) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, servizi: id === 'a-uniemens' && svcU ? [svcU.id] : [], annoPrec: id === 'a-runts', creato: new Date().toISOString()});
+    } else {
+      // aggiornamento: Uniemens mensile e collegato al suo servizio; bilancio RUNTS riferito all'anno precedente
+      const u = adById('a-uniemens'), r = adById('a-runts');
+      if (u) { const d = {}; if (u.tipo === 'trimestrale') d.tipo = 'mensile'; if (!(u.servizi || []).length && svcU) d.servizi = [svcU.id]; if (Object.keys(d).length) await db.collection('adempimenti').doc(u.id).update(d); }
+      if (r && r.annoPrec === undefined) await db.collection('adempimenti').doc(r.id).update({annoPrec: true});
+    }
+    await db.collection('adempimenti').doc(AD_CONF).set({elencoIniziale: true, v: 2, creato: (conf && conf.creato) || new Date().toISOString()});
   } catch (e) { S.adSeeded = false; }
 }
 function adRows() { return S.monitoraggio.filter(m => Number(m.anno) === Number(S.adAnno)); }
@@ -1452,6 +1514,7 @@ function adCell(m, a) {
   if (!(m.attivi || []).includes(a.id)) return '<td class="na"><button type="button" class="ad-on needs-write" data-m="' + esc(m.id) + '" data-a="' + esc(a.id) + '" title="Attiva ' + esc(a.nome) + ' per questo cliente" aria-label="Attiva ' + esc(a.nome) + '">+</button></td>';
   const one = (k, txt, lbl) => { const st = (m.stati || {})[k] || '', d = AD_ST.find(x => x[0] === st);
     return '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-a="' + esc(a.id) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1]) + '" aria-label="' + esc(lbl + ': ' + d[1]) + '">' + (txt || (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '')) + '</button>'; };
+  if (a.tipo === 'mensile') return '<td><span class="ad-q ad-m">' + MESI_AD.map((x, i) => one(a.id + '_M' + (i + 1), String(i + 1), adLbl(a) + ' ' + x)).join('') + '</span></td>';
   if (a.tipo !== 'trimestrale') return '<td>' + one(a.id, '', adLbl(a)) + '</td>';
   return '<td><span class="ad-q">' + [1, 2, 3, 4].map(q => one(a.id + '_T' + q, String(q), adLbl(a) + ' ' + q + '° trimestre')).join('') + '</span></td>';
 }
@@ -1469,7 +1532,7 @@ function renderAdem() {
   const cols = S.adOnly ? all.filter(a => a.id === S.adOnly) : all, rows = adRows();
   // riquadri di riepilogo: uno per adempimento, cliccabile per filtrare
   $('ad-sum').innerHTML = all.map(a => { const t = adCount(rows, a), tot = t.fatto + t.corso + t.da;
-    return '<button type="button" class="ad-tile' + (tot ? '' : ' zero') + '" data-a="' + esc(a.id) + '" aria-pressed="' + (S.adOnly === a.id) + '" title="' + esc(a.nome) + '"><span class="nm">' + esc(a.nome) + '</span><span class="v"><b>' + t.fatto + '</b> / ' + tot + ' fatti' + (t.corso ? ' · ' + t.corso + ' in corso' : '') + '</span>' +
+    return '<button type="button" class="ad-tile' + (tot ? '' : ' zero') + '" data-a="' + esc(a.id) + '" aria-pressed="' + (S.adOnly === a.id) + '" title="' + esc(a.nome + (a.annoPrec ? ' (riferito al ' + (S.adAnno - 1) + ')' : '')) + '"><span class="nm">' + esc(a.nome) + (a.annoPrec ? ' <small class="rp">rif. ' + (S.adAnno - 1) + '</small>' : '') + '</span><span class="v"><b>' + t.fatto + '</b> / ' + tot + ' fatti' + (t.corso ? ' · ' + t.corso + ' in corso' : '') + '</span>' +
       '<span class="bar2">' + (tot ? '<i class="f" style="width:' + (t.fatto / tot * 100).toFixed(1) + '%"></i><i class="c" style="width:' + (t.corso / tot * 100).toFixed(1) + '%"></i>' : '') + '</span></button>'; }).join('');
   if (!rows.length) {
     const prev = S.monitoraggio.filter(m => Number(m.anno) === Number(S.adAnno) - 1).length;
@@ -1487,11 +1550,11 @@ function renderAdem() {
   const mob = innerWidth < 720;
   if (mob) {
     body.innerHTML = '<div class="ad-cards">' + list.map(({m, c}) => '<div class="ad-card"><div class="hd"><div><b>' + esc(c.nome) + '</b><small>' + esc(c.codice || '') + '</small>' + (m.note ? '<small style="display:block;font-family:inherit">' + esc(m.note) + '</small>' : '') + '</div><button type="button" class="btn ghost small needs-write" data-act="ad-edit" data-m="' + esc(m.id) + '">Modifica</button></div>' +
-      cols.filter(a => (m.attivi || []).includes(a.id)).map(a => '<div class="rw"><span>' + esc(a.nome) + '</span>' + adCell(m, a).replace(/^<td>|<\/td>$/g, '') + '</div>').join('') +
+      cols.filter(a => (m.attivi || []).includes(a.id)).map(a => '<div class="rw"><span>' + esc(a.nome) + (a.annoPrec ? ' <small class="rp">rif. ' + (S.adAnno - 1) + '</small>' : '') + '</span>' + adCell(m, a).replace(/^<td>|<\/td>$/g, '') + '</div>').join('') +
       (cols.some(a => !(m.attivi || []).includes(a.id)) ? '<div class="rw ad-off"><span>Attiva:</span><span class="ad-offs">' + cols.filter(a => !(m.attivi || []).includes(a.id)).map(a => '<button type="button" class="ad-on wide needs-write" data-m="' + esc(m.id) + '" data-a="' + esc(a.id) + '" aria-label="Attiva ' + esc(a.nome) + '">+ ' + esc(adLbl(a)) + '</button>').join('') + '</span></div>' : '') + '</div>').join('') + '</div>';
   } else {
     body.innerHTML = '<div class="ad-wrap"><table class="ad-t"><thead><tr><th class="cl">Cliente <small>' + plural(list.length, 'cliente', 'clienti') + '</small></th>' +
-      cols.map(a => '<th title="' + esc(a.nome) + '">' + esc(adLbl(a)) + (a.tipo === 'trimestrale' ? '<small>trimestri</small>' : '') + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+      cols.map(a => '<th title="' + esc(a.nome) + '">' + esc(adLbl(a)) + (adSub(a, S.adAnno) ? '<small>' + adSub(a, S.adAnno) + '</small>' : '') + '</th>').join('') + '<th></th></tr></thead><tbody>' +
       list.map(({m, c}) => '<tr><td class="cl"><b>' + esc(c.nome) + '</b><small>' + esc(c.codice || '') + '</small>' + (m.note ? '<span class="nt">' + esc(m.note) + '</span>' : '') + '</td>' + cols.map(a => adCell(m, a)).join('') +
         '<td><button type="button" class="ed needs-write" data-act="ad-edit" data-m="' + esc(m.id) + '" title="Adempimenti attivi e note">Modifica</button></td></tr>').join('') + '</tbody></table></div>';
   }
