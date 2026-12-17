@@ -1421,16 +1421,22 @@ const AD_DEFAULT = [
   ['a-uniemens', 'Uniemens', 'Uniemens', 'trimestrale'], ['a-runts', 'Deposito bilancio RUNTS', 'Bil. RUNTS', 'annuale']];
 const AD_ST = [['', 'Da fare', '○'], ['corso', 'In corso', '◐'], ['fatto', 'Fatto', '✓'], ['nd', 'Non dovuto', '–']];
 const adById = id => S.adempimenti.find(a => a.id === id);
-function adList(all) { return S.adempimenti.filter(a => all || a.attivo !== false).slice().sort((a, b) => (a.ordine || 99) - (b.ordine || 99) || (a.nome || '').localeCompare(b.nome || '', 'it')); }
+function adList(all) { return S.adempimenti.filter(a => a.id !== '_impostazioni' && (all || a.attivo !== false)).slice().sort((a, b) => (a.ordine || 99) - (b.ordine || 99) || (a.nome || '').localeCompare(b.nome || '', 'it')); }
 const adKeys = a => a.tipo === 'trimestrale' ? [1, 2, 3, 4].map(q => a.id + '_T' + q) : [a.id];
 const adLbl = a => a.breve || a.nome;
 const monId = (anno, cid) => 'm' + anno + '_' + String(cid).replace(/[^A-Za-z0-9_\-.~:@+]/g, '_');
 S.adAnno = new Date().getFullYear(); S.adQ = ''; S.adOnly = ''; S.adTodo = false; S.adSeeded = false; S.adMenu = null; S.adModal = null;
+// crea l'elenco iniziale; se si interrompe a metà, alla prossima apertura completa solo quelli mancanti.
+// Il segnaposto "_impostazioni" ricorda che l'elenco è stato creato (così un adempimento eliminato non ricompare).
+const AD_CONF = '_impostazioni';
 async function adSeed() {
-  if (S.adSeeded || !S.canWrite || !S.loaded.a || S.adErr || S.adempimenti.length) return;
+  if (S.adSeeded || !S.canWrite || !S.loaded.a || S.adErr || S.adempimenti.some(a => a.id === AD_CONF)) return;
   S.adSeeded = true;
-  try { for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries()) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, creato: new Date().toISOString()}); }
-  catch (e) { S.adSeeded = false; }
+  try {
+    for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries())
+      if (!adById(id)) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, creato: new Date().toISOString()});
+    await db.collection('adempimenti').doc(AD_CONF).set({elencoIniziale: true, creato: new Date().toISOString()});
+  } catch (e) { S.adSeeded = false; }
 }
 function adRows() { return S.monitoraggio.filter(m => Number(m.anno) === Number(S.adAnno)); }
 // conteggio delle caselle di una riga (o di tutte): fatto, in corso, da fare
