@@ -1534,7 +1534,7 @@ async function adSeed() {
   try {
     if (!conf) {
       for (const [i, [id, nome, breve, tipo]] of AD_DEFAULT.entries())
-        if (!adById(id)) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, servizi: id === 'a-uniemens' && svcU ? [svcU.id] : [], annoPrec: id === 'a-runts', creato: new Date().toISOString()});
+        if (!adById(id)) await db.collection('adempimenti').doc(id).set({nome, breve, tipo, ordine: i + 1, attivo: true, servizi: id === 'a-uniemens' && svcU ? [svcU.id] : [], annoPrec: ['a-runts', 'a-iva', 'a-cu', 'a-redditi'].includes(id), creato: new Date().toISOString()});
     } else if (!(conf.v >= 2)) {
       // aggiornamento: Uniemens mensile e collegato al suo servizio; bilancio RUNTS riferito all'anno precedente
       const u = adById('a-uniemens'), r = adById('a-runts');
