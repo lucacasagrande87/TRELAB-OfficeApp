@@ -355,6 +355,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-c{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--muted);background:var(--surface);color:var(--muted);font:600 .72rem/1 var(--f-num);display:inline-grid;place-items:center;cursor:pointer;padding:0}
 .ad-c[data-st="corso"]{border-color:#0EA5E9;color:#075985;background:linear-gradient(135deg,#38BDF8 50%,var(--surface) 50%)}
 .ad-c[data-st="fatto"]{border-color:var(--done);background:var(--done);color:#fff}
+.ad-c[data-st="fatturato"]{border-color:#EC4899;background:#EC4899;color:#fff}
 .ad-c[data-st="nd"]{border-color:#E11D2E;background:#E11D2E;color:#fff;text-decoration:line-through}
 .ad-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ad-c{position:relative}
@@ -528,9 +529,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <button class="btn primary needs-write" type="button" id="ad-add">+ Aggiungi cliente</button>
       </div>
       <div class="ad-check" id="ad-check" hidden></div>
-      <p class="hint ad-sum-h">Riepilogo: per ogni adempimento, quanti clienti sono a posto (fatto o non dovuto) nell'ultimo periodo concluso. Clicca un riquadro per vedere solo quei clienti.</p>
+      <p class="hint ad-sum-h">Riepilogo: per ogni adempimento, quanti clienti sono a posto (fatto, fatturato o non dovuto) nell'ultimo periodo concluso. Clicca un riquadro per vedere solo quei clienti.</p>
       <div class="ad-sum" id="ad-sum"></div>
-      <div class="ad-legend" aria-hidden="true"><span><i class="ad-c" data-st=""></i>Da fare</span><span><i class="ad-c" data-st="corso"></i>In corso</span><span><i class="ad-c" data-st="fatto"></i>Fatto</span><span><i class="ad-c" data-st="nd"></i>Non dovuto</span><span><i class="ad-on" style="width:16px;height:16px;font-size:.7rem;display:inline-grid;place-items:center;opacity:.8">+</i>Non attivo: clicca per attivarlo</span><span><i class="ad-c" data-st="fatto" style="font:700 .62rem/1 var(--f-num)">2</i>Numero nella casella: invii registrati nei rapportini</span><span class="hint">Clicca una casella per cambiarne lo stato.</span></div>
+      <div class="ad-legend" aria-hidden="true"><span><i class="ad-c" data-st=""></i>Da fare</span><span><i class="ad-c" data-st="corso"></i>In corso</span><span><i class="ad-c" data-st="fatto"></i>Fatto</span><span><i class="ad-c" data-st="fatturato">€</i>Fatturato</span><span><i class="ad-c" data-st="nd"></i>Non dovuto</span><span><i class="ad-on" style="width:16px;height:16px;font-size:.7rem;display:inline-grid;place-items:center;opacity:.8">+</i>Non attivo: clicca per attivarlo</span><span><i class="ad-c" data-st="fatto" style="font:700 .62rem/1 var(--f-num)">2</i>Numero nella casella: invii registrati nei rapportini</span><span class="hint">Clicca una casella per cambiarne lo stato.</span></div>
       <div id="ad-body"></div>
     </section>
 
@@ -981,7 +982,7 @@ async function adMarkDone(cid, lines) {
     (byDoc[id] = byDoc[id] || {y, items: []}).items.push({aid: l.aid, key: p ? l.aid + '_' + p : l.aid}); }
   for (const [id, g] of Object.entries(byDoc)) {
     const m = S.monitoraggio.find(x => x.id === id), attivi = new Set(m ? m.attivi || [] : []), stati = Object.assign({}, m ? m.stati || {} : {});
-    g.items.forEach(it => { attivi.add(it.aid); stati[it.key] = 'fatto'; });
+    g.items.forEach(it => { attivi.add(it.aid); if (stati[it.key] !== 'fatturato') stati[it.key] = 'fatto'; }); // un periodo già fatturato resta tale
     if (m) await db.collection('monitoraggio').doc(id).update({attivi: [...attivi], stati, aggiornato: new Date().toISOString()});
     else await db.collection('monitoraggio').doc(id).set({anno: g.y, clienteId: cid, attivi: [...attivi], stati, note: '', creato: new Date().toISOString()});
   }
@@ -1511,7 +1512,8 @@ const AD_DEFAULT = [
   ['a-iva', 'Dichiarazione annuale IVA', 'Dich. IVA', 'annuale'], ['a-lipe', 'Liquidazioni periodiche IVA', 'Liq. IVA', 'trimestrale'],
   ['a-cu', 'CU', 'CU', 'annuale'], ['a-770', 'Modello 770', '770', 'annuale'], ['a-ras', 'Gestione RASD', 'RASD', 'annuale'],
   ['a-uniemens', 'Uniemens', 'Uniemens', 'mensile'], ['a-runts', 'Deposito bilancio RUNTS', 'Bil. RUNTS', 'annuale']];
-const AD_ST = [['', 'Da fare', '○'], ['corso', 'In corso', '◐'], ['fatto', 'Fatto', '✓'], ['nd', 'Non dovuto', '–']];
+const AD_ST = [['', 'Da fare', '○'], ['corso', 'In corso', '◐'], ['fatto', 'Fatto', '✓'], ['fatturato', 'Fatturato', '€'], ['nd', 'Non dovuto', '–']];
+const adSym = st => st === 'fatto' ? '✓' : st === 'fatturato' ? '€' : st === 'nd' ? '–' : '';
 const adById = id => S.adempimenti.find(a => a.id === id);
 function adList(all) { return S.adempimenti.filter(a => a.id !== '_impostazioni' && (all || a.attivo !== false)).slice().sort((a, b) => (a.ordine || 99) - (b.ordine || 99) || (a.nome || '').localeCompare(b.nome || '', 'it')); }
 const adKeys = a => a.tipo === 'trimestrale' ? [1, 2, 3, 4].map(q => a.id + '_T' + q) : a.tipo === 'mensile' ? MESI_AD.map((x, i) => a.id + '_M' + (i + 1)) : [a.id];
@@ -1559,7 +1561,7 @@ function adCell(m, a) {
   if (!(m.attivi || []).includes(a.id)) return '<td class="na"><button type="button" class="ad-on needs-write" data-m="' + esc(m.id) + '" data-a="' + esc(a.id) + '" title="Attiva ' + esc(a.nome) + ' per questo cliente" aria-label="Attiva ' + esc(a.nome) + '">+</button></td>';
   const one = (k, txt, lbl) => { const st = (m.stati || {})[k] || '', d = AD_ST.find(x => x[0] === st), n = (S.adCnt || {})[m.id + '|' + k];
     const nt = n ? ' · ' + numFmt.format(n) + ' registrat' + (n === 1 ? 'o' : 'i') + ' nei rapportini' : '';
-    const b = '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-a="' + esc(a.id) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1] + nt) + '" aria-label="' + esc(lbl + ': ' + d[1] + nt) + '">' + (n ? numFmt.format(n) : st === 'fatto' ? '✓' : st === 'nd' ? '–' : '') + '</button>';
+    const b = '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-a="' + esc(a.id) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1] + nt) + '" aria-label="' + esc(lbl + ': ' + d[1] + nt) + '">' + (n ? numFmt.format(n) : adSym(st)) + '</button>';
     return txt ? '<span class="ad-cell"><span class="ad-lb" aria-hidden="true">' + txt + '</span>' + b + '</span>' : b; };
   if (a.tipo === 'mensile') return '<td><span class="ad-q ad-m">' + MESI_AD.map((x, i) => one(a.id + '_M' + (i + 1), x.slice(0, 3), adLbl(a) + ' ' + x)).join('') + '</span></td>';
   if (a.tipo !== 'trimestrale') return '<td>' + one(a.id, '', adLbl(a)) + '</td>';
@@ -1591,8 +1593,8 @@ function renderAdem() {
   // riquadri: per ogni adempimento quanti CLIENTI sono a posto nel periodo di riferimento
   // (ultimo mese/trimestre concluso per l'anno in corso, l'ultimo dell'anno per gli anni passati, l'anno per gli annuali)
   $('ad-sum').innerHTML = all.map(a => { const pr = adPeriod(a), act = rows.filter(m => (m.attivi || []).includes(a.id)), tot = act.length;
-    let ok = 0, co = 0; act.forEach(m => { const st = (m.stati || {})[pr.key] || ''; if (st === 'fatto' || st === 'nd') ok++; else if (st === 'corso') co++; });
-    const tip = a.nome + ': ' + (tot ? ok + ' clienti su ' + tot + ' hanno ' + (pr.lbl ? pr.lbl + ' ' : '') + 'fatto (o non dovuto)' + (co ? ', ' + co + ' in corso' : '') : 'nessun cliente con questo adempimento') + '. Clicca per vedere solo questi clienti.';
+    let ok = 0, co = 0; act.forEach(m => { const st = (m.stati || {})[pr.key] || ''; if (st === 'fatto' || st === 'fatturato' || st === 'nd') ok++; else if (st === 'corso') co++; });
+    const tip = a.nome + ': ' + (tot ? ok + ' clienti su ' + tot + ' hanno ' + (pr.lbl ? pr.lbl + ' ' : '') + 'fatto, fatturato o non dovuto' + (co ? ', ' + co + ' in corso' : '') : 'nessun cliente con questo adempimento') + '. Clicca per vedere solo questi clienti.';
     return '<button type="button" class="ad-tile' + (tot ? '' : ' zero') + '" data-a="' + esc(a.id) + '" aria-pressed="' + (S.adOnly === a.id) + '" title="' + esc(tip) + '"><span class="nm">' + esc(a.nome) + (a.annoPrec ? ' <small class="rp">rif. ' + (S.adAnno - 1) + '</small>' : '') + '</span>' +
       (tot ? '<span class="v"><b>' + ok + ' su ' + tot + '</b></span><span class="pr">' + (tot === 1 ? 'cliente a posto' : 'clienti a posto') + '</span><span class="pr per">' + (pr.lbl ? esc(pr.lbl[0].toUpperCase() + pr.lbl.slice(1)) : 'Anno ' + S.adAnno) + (co ? ' · ' + co + ' in corso' : '') + '</span>' +
         '<span class="bar2"><i class="f" style="width:' + (ok / tot * 100).toFixed(1) + '%"></i><i class="c" style="width:' + (co / tot * 100).toFixed(1) + '%"></i></span>' : '<span class="v">Nessun cliente</span>') + '</button>'; }).join('');
@@ -1626,7 +1628,7 @@ function closeAdMenu() { const mn = $('ad-menu'); if (mn && !mn.hidden) { mn.hid
 function openAdMenu(btn) {
   const mn = $('ad-menu'), cur = btn.dataset.st || '';
   S.adMenu = {m: btn.dataset.m, k: btn.dataset.k, btn};
-  mn.innerHTML = '<div class="t">' + esc(btn.getAttribute('aria-label').split(':')[0]) + '</div>' + AD_ST.map(([st, lbl]) => '<button type="button" role="menuitemradio" aria-checked="' + (st === cur) + '" data-st="' + st + '"><i class="ad-c" data-st="' + st + '">' + (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '') + '</i>' + lbl + '</button>').join('') +
+  mn.innerHTML = '<div class="t">' + esc(btn.getAttribute('aria-label').split(':')[0]) + '</div>' + AD_ST.map(([st, lbl]) => '<button type="button" role="menuitemradio" aria-checked="' + (st === cur) + '" data-st="' + st + '"><i class="ad-c" data-st="' + st + '">' + adSym(st) + '</i>' + lbl + '</button>').join('') +
     '<hr><button type="button" role="menuitem" data-off="1" class="off">Disattiva per questo cliente</button>';
   S.adMenu.a = btn.dataset.a;
   mn.hidden = false;
