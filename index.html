@@ -740,6 +740,7 @@ function onData() {
   $('sync').classList.toggle('ok', ready);
   renderAll();
   resolveNames();
+  setTimeout(adSyncFatt, 0);
 }
 function sub(name, key, flag, soft) {
   db.collection(name).onSnapshot(snap => {
@@ -1731,6 +1732,39 @@ $('adm-del').addEventListener('click', async () => {
   try { await db.collection('monitoraggio').doc(S.adModal.mid).delete(); toast('Cliente tolto dal monitoraggio ' + S.adAnno); closeAdModal(); }
   catch (err) { showErr('adm-err', writeError(err)); }
 });
+
+/* ---------- rapportini fatturati -> casella "Fatturato" (e ritorno a "Fatto" se la fattura viene annullata) ----------
+   Il segno adFatt sul rapportino ricorda che la casella è stata messa su Fatturato dall'app, così si annulla solo quello che ha fatto l'app. */
+async function adSyncFatt() {
+  if (S.adSyncing || !S.canWrite || S.adErr || !S.loaded.a || !S.loaded.m || !S.loaded.r) return;
+  const linked = r => r.adempimentoId && r.riferimento && r.riferimento !== '-';
+  const todo = S.rapportini.filter(r => linked(r) && ((r.stato === 'fatturato') !== !!r.adFatt));
+  if (!todo.length) return;
+  S.adSyncing = true;
+  try {
+    const keysOf = r => r.riferimento.split(',').map(pt => { const y = Number(pt.slice(0, 4)), pp = pt.slice(5); return {id: monId(y, r.clienteId), y, key: pp ? r.adempimentoId + '_' + pp : r.adempimentoId}; });
+    const inv = new Set(); S.rapportini.filter(r => linked(r) && r.stato === 'fatturato').forEach(r => keysOf(r).forEach(k => inv.add(k.id + '|' + k.key)));
+    const docs = {};
+    for (const r of todo) for (const k of keysOf(r)) {
+      const d = docs[k.id] || (docs[k.id] = {y: k.y, cid: r.clienteId, set: {}, aids: new Set()});
+      if (r.stato === 'fatturato') { d.set[k.key] = 'fatturato'; d.aids.add(r.adempimentoId); }
+      else if (!inv.has(k.id + '|' + k.key) && !(k.key in d.set)) d.set[k.key] = 'torna';
+    }
+    for (const [id, d] of Object.entries(docs)) {
+      const m = S.monitoraggio.find(x => x.id === id), stati = Object.assign({}, m ? m.stati || {} : {}); let ch = false;
+      for (const [k, v] of Object.entries(d.set)) {
+        if (v === 'fatturato' && stati[k] !== 'fatturato') { stati[k] = 'fatturato'; ch = true; }
+        if (v === 'torna' && stati[k] === 'fatturato') { stati[k] = 'fatto'; ch = true; }
+      }
+      const attivi = new Set(m ? m.attivi || [] : []); d.aids.forEach(a => { if (!attivi.has(a)) { attivi.add(a); ch = true; } });
+      if (!ch) continue;
+      if (m) await db.collection('monitoraggio').doc(id).update({attivi: [...attivi], stati, aggiornato: new Date().toISOString()});
+      else await db.collection('monitoraggio').doc(id).set({anno: d.y, clienteId: d.cid, attivi: [...attivi], stati, note: '', creato: new Date().toISOString()});
+    }
+    for (const r of todo) await db.collection('rapportini').doc(r.id).update({adFatt: r.stato === 'fatturato'});
+  } catch (e) { /* riprova al prossimo aggiornamento */ }
+  S.adSyncing = false;
+}
 
 /* ---------- controllo dei rapportini registrati prima del collegamento ---------- */
 function adPending() {
