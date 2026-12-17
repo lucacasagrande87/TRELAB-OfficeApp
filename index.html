@@ -354,6 +354,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ad-c[data-st="fatto"]{border-color:var(--done);background:var(--done);color:#fff}
 .ad-c[data-st="nd"]{border-color:#E11D2E;background:#E11D2E;color:#fff;text-decoration:line-through}
 .ad-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ad-c{position:relative}
+.ad-n{position:absolute;top:-7px;right:-7px;min-width:13px;height:13px;padding:0 2px;border-radius:7px;background:var(--accent);color:#fff;font:700 .56rem/13px var(--f-num);text-align:center;text-decoration:none;pointer-events:none;box-shadow:0 0 0 1.5px var(--surface)}
+.ad-q.ad-m{column-gap:8px;row-gap:9px;padding:4px 4px 0 0}
 .ad-t .ed{border:0;background:transparent;color:var(--accent);font-weight:600;padding:4px 6px;border-radius:6px}
 .ad-t .ed:hover{background:var(--accent-soft)}
 .ad-menu{position:fixed;z-index:26;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;min-width:170px}
@@ -1539,8 +1542,9 @@ function adCount(rows, a) {
 function adRowTodo(m, cols) { return cols.some(a => (m.attivi || []).includes(a.id) && adKeys(a).some(k => { const st = (m.stati || {})[k] || ''; return st === '' || st === 'corso'; })); }
 function adCell(m, a) {
   if (!(m.attivi || []).includes(a.id)) return '<td class="na"><button type="button" class="ad-on needs-write" data-m="' + esc(m.id) + '" data-a="' + esc(a.id) + '" title="Attiva ' + esc(a.nome) + ' per questo cliente" aria-label="Attiva ' + esc(a.nome) + '">+</button></td>';
-  const one = (k, txt, lbl) => { const st = (m.stati || {})[k] || '', d = AD_ST.find(x => x[0] === st);
-    return '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-a="' + esc(a.id) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1]) + '" aria-label="' + esc(lbl + ': ' + d[1]) + '">' + (txt || (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '')) + '</button>'; };
+  const one = (k, txt, lbl) => { const st = (m.stati || {})[k] || '', d = AD_ST.find(x => x[0] === st), n = (S.adCnt || {})[m.id + '|' + k];
+    const nt = n ? ' · ' + numFmt.format(n) + ' registrat' + (n === 1 ? 'o' : 'i') + ' nei rapportini' : '';
+    return '<button type="button" class="ad-c needs-write" data-m="' + esc(m.id) + '" data-k="' + esc(k) + '" data-a="' + esc(a.id) + '" data-st="' + st + '" title="' + esc(lbl + ': ' + d[1] + nt) + '" aria-label="' + esc(lbl + ': ' + d[1] + nt) + '">' + (txt || (st === 'fatto' ? '✓' : st === 'nd' ? '–' : '')) + (n ? '<span class="ad-n" aria-hidden="true">' + numFmt.format(n) + '</span>' : '') + '</button>'; };
   if (a.tipo === 'mensile') return '<td><span class="ad-q ad-m">' + MESI_AD.map((x, i) => one(a.id + '_M' + (i + 1), String(i + 1), adLbl(a) + ' ' + x)).join('') + '</span></td>';
   if (a.tipo !== 'trimestrale') return '<td>' + one(a.id, '', adLbl(a)) + '</td>';
   return '<td><span class="ad-q">' + [1, 2, 3, 4].map(q => one(a.id + '_T' + q, String(q), adLbl(a) + ' ' + q + '° trimestre')).join('') + '</span></td>';
@@ -1556,6 +1560,11 @@ function renderAdem() {
   if (S.adOnly && !adById(S.adOnly)) S.adOnly = ''; $('ad-only').value = S.adOnly;
   if (S.adErr) { $('ad-sum').innerHTML = ''; body.innerHTML = '<div class="card ad-empty"><b>Sezione non ancora abilitata nell\'archivio online.</b><span>Va aggiornata una regola di sicurezza in Firebase: chiedi a chi amministra l\'app.</span></div>'; return; }
   if (!S.loaded.a || !S.loaded.m || !S.loaded.c) { body.innerHTML = '<p class="hint">Caricamento…</p>'; return; }
+  S.adCnt = {};
+  for (const rp of S.rapportini) { if (!rp.adempimentoId || !rp.riferimento || rp.riferimento === '-') continue;
+    const parts = rp.riferimento.split(','), q = (rp.unita === 'numero' && rp.qta ? rp.qta : 1) / parts.length;
+    for (const pt of parts) { const y = Number(pt.slice(0, 4)), pp = pt.slice(5), k = monId(y, rp.clienteId) + '|' + (pp ? rp.adempimentoId + '_' + pp : rp.adempimentoId);
+      S.adCnt[k] = Math.round(((S.adCnt[k] || 0) + q) * 100) / 100; } }
   const pend = adPending(), chk = $('ad-check');
   chk.hidden = !pend.length || !S.canWrite;
   if (pend.length) { const nm = [...new Set(pend.map(x => x.a.nome))].join(', ');
